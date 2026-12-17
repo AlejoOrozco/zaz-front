@@ -7,6 +7,7 @@ import {
   useState,
   type JSX,
 } from "react";
+import { bindOffscreenPlayback } from "@/lib/dom/offscreen-playback";
 import { cn } from "@/lib/utils";
 
 interface Star {
@@ -123,15 +124,27 @@ export function StarsBackground({
       return;
     }
 
+    let playing = false;
+
     const render = (): void => {
+      if (!playing) return;
       paint(true);
       animationFrameId = requestAnimationFrame(render);
     };
 
-    render();
+    const setPlaying = (shouldPlay: boolean): void => {
+      if (shouldPlay === playing) return;
+      playing = shouldPlay;
+      cancelAnimationFrame(animationFrameId);
+      if (shouldPlay) animationFrameId = requestAnimationFrame(render);
+    };
+
+    const releasePlayback = bindOffscreenPlayback(canvas, setPlaying);
 
     return () => {
+      playing = false;
       cancelAnimationFrame(animationFrameId);
+      releasePlayback();
     };
   }, [stars]);
 

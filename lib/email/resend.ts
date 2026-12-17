@@ -94,7 +94,7 @@ export async function sendContactNotification(
       `Phone: ${payload.phone}`,
       `Message ID: ${payload.messageId}`,
       "",
-      payload.message,
+      payload.message.trim() ? payload.message : "(No message.)",
     ].join("\n"),
   });
 

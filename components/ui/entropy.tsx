@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type JSX } from "react";
+import { bindOffscreenPlayback } from "@/lib/dom/offscreen-playback";
 
 interface EntropyProps {
   className?: string;
@@ -148,9 +149,10 @@ export function Entropy({
     let time = 0;
     let animationId = 0;
     let isActive = true;
+    let playing = false;
 
     function animate(): void {
-      if (!isActive) return;
+      if (!isActive || !playing) return;
 
       ctx.clearRect(0, 0, size, size);
 
@@ -188,14 +190,27 @@ export function Entropy({
       ctx.stroke();
 
       time += 1;
+      if (!isActive || !playing) return;
       animationId = requestAnimationFrame(animate);
     }
 
-    animate();
+    function setPlaying(shouldPlay: boolean): void {
+      if (!isActive || shouldPlay === playing) return;
+      playing = shouldPlay;
+      cancelAnimationFrame(animationId);
+      if (shouldPlay) animationId = requestAnimationFrame(animate);
+    }
+
+    const releasePlayback = bindOffscreenPlayback(
+      canvas.parentElement ?? canvas,
+      setPlaying,
+    );
 
     return () => {
       isActive = false;
+      playing = false;
       cancelAnimationFrame(animationId);
+      releasePlayback();
     };
   }, [size, theme]);
 

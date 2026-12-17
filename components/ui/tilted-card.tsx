@@ -8,6 +8,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
+import Image from "next/image";
 import {
   motion,
   useMotionValue,
@@ -16,10 +17,13 @@ import {
 } from "motion/react";
 import { cn } from "@/lib/utils";
 import { prefersReducedMotion } from "@/components/motion/gsap-setup";
+import { OPTIMIZED_IMAGE_QUALITY } from "@/lib/images";
 import "./tilted-card.css";
 
 interface TiltedCardProps {
   imageSrc: string;
+  /** Rendered width hint for the image optimizer, e.g. "320px". */
+  sizes: string;
   altText?: string;
   captionText?: string;
   containerHeight?: CSSProperties["height"];
@@ -43,6 +47,7 @@ const springValues: SpringOptions = {
 
 export function TiltedCard({
   imageSrc,
+  sizes,
   altText = "Tilted card image",
   captionText = "",
   containerHeight = "400px",
@@ -133,14 +138,13 @@ export function TiltedCard({
           scale,
         }}
       >
-        <motion.img
+        <Image
           src={imageSrc}
           alt={altText}
+          fill
+          sizes={sizes}
+          quality={OPTIMIZED_IMAGE_QUALITY}
           className="tilted-card-img"
-          style={{
-            width: imageWidth,
-            height: imageHeight,
-          }}
           draggable={false}
         />
 

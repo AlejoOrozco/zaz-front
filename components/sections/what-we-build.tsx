@@ -1,78 +1,18 @@
 "use client";
 
-import Image from "next/image";
-import {
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useState,
-  type JSX,
-  type KeyboardEvent,
-} from "react";
-import {
-  IconAiAgents,
-  IconAnimatedPages,
-  IconLandingPages,
-  IconMobileApps,
-  IconPersonalizedSoftware,
-  IconShops,
-  IconWebPages,
-} from "@/components/ui/build-feature-icons";
+import { useEffect, useRef, type JSX } from "react";
 import { useSite } from "@/components/shell/site-provider";
 import {
   ensureGsap,
   prefersReducedMotion,
 } from "@/components/motion/gsap-setup";
-import { cn } from "@/lib/utils";
-
-type FeatureId =
-  | "animated-web-pages"
-  | "web-pages"
-  | "landing-pages"
-  | "shops"
-  | "mobile-apps"
-  | "personalized-software"
-  | "ai-agents";
-
-interface FeatureCopy {
-  id: FeatureId;
-  phrase: string;
-  label: string;
-  description: string;
-}
-
-const FEATURE_IMAGES: Record<FeatureId, string> = {
-  "animated-web-pages": "/images/what-we-build/animated-web-pages.webp",
-  "web-pages": "/images/what-we-build/web-pages.webp",
-  "landing-pages": "/images/what-we-build/landing-pages.webp",
-  shops: "/images/what-we-build/shops.jpg",
-  "mobile-apps": "/images/what-we-build/mobile-apps.jpg",
-  "personalized-software": "/images/what-we-build/personalized-software.webp",
-  "ai-agents": "/images/what-we-build/ai-agents.webp",
-};
-
-const FEATURE_ICONS: Record<
-  FeatureId,
-  (props: { className?: string }) => JSX.Element
-> = {
-  "animated-web-pages": IconAnimatedPages,
-  "web-pages": IconWebPages,
-  "landing-pages": IconLandingPages,
-  shops: IconShops,
-  "mobile-apps": IconMobileApps,
-  "personalized-software": IconPersonalizedSoftware,
-  "ai-agents": IconAiAgents,
-};
-
-const AUTO_MS = 4000;
-const PAUSE_MS = 6000;
+import { BuildFeatures } from "./build-features";
 
 const copy = {
   en: {
     headline: "If you can describe it, I can build it.",
     lead: "I build",
-    closing: "Don't see yours? That's the point, tell me.",
+    closing: "Don't see what you need? That's the point. Let's create something.",
     features: [
       {
         id: "animated-web-pages",
@@ -123,12 +63,12 @@ const copy = {
         description:
           "Agents that handle real work inside your workflows.",
       },
-    ] satisfies FeatureCopy[],
+    ],
   },
   es: {
     headline: "Si puedes describirlo, puedo construirlo.",
     lead: "Construyo",
-    closing: "¿No ves lo tuyo? De eso se trata, cuéntame.",
+    closing: "¿No ves lo tuyo? De eso se trata, creemos algo.",
     features: [
       {
         id: "animated-web-pages",
@@ -177,82 +117,16 @@ const copy = {
         phrase: "agentes de IA",
         label: "Agentes de IA",
         description:
-            "Agentes que hacen trabajo real en tus flujos.",
+          "Agentes que hacen trabajo real en tus flujos.",
       },
-    ] satisfies FeatureCopy[],
+    ],
   },
 } as const;
-
-function GlowPreview({
-  features,
-  activeId,
-}: {
-  features: readonly FeatureCopy[];
-  activeId: FeatureId;
-}): JSX.Element {
-  const active = features.find((f) => f.id === activeId) ?? features[0];
-
-  return (
-    <div className="build-glow-frame relative w-full">
-      {/* ~2:1 matches the screenshots so contain fills the frame; radius clips all corners */}
-      <div className="build-glow-mask relative aspect-[16/9] w-full min-h-[16rem] sm:min-h-[20rem] lg:min-h-[23rem]">
-        {features.map((feature) => {
-          const isActive = feature.id === activeId;
-          return (
-            <Image
-              key={feature.id}
-              src={FEATURE_IMAGES[feature.id]}
-              alt={feature.label}
-              fill
-              sizes="(max-width: 1024px) 100vw, 62vw"
-              className={cn(
-                "object-cover object-left-top transition-opacity duration-500 ease-out",
-                isActive ? "opacity-100" : "opacity-0",
-              )}
-              priority={feature.id === features[0].id}
-            />
-          );
-        })}
-      </div>
-      <p className="sr-only">{active.label}</p>
-    </div>
-  );
-}
 
 export function WhatWeBuild(): JSX.Element {
   const { locale } = useSite();
   const t = copy[locale];
   const sectionRef = useRef<HTMLElement>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [pausedUntil, setPausedUntil] = useState(0);
-  const reducedRef = useRef(false);
-
-  const active = t.features[activeIndex] ?? t.features[0];
-  const ActiveIcon = FEATURE_ICONS[active.id];
-
-  const selectIndex = useCallback((index: number, pause: boolean): void => {
-    setActiveIndex(index);
-    if (pause) {
-      setPausedUntil(Date.now() + PAUSE_MS);
-    }
-  }, []);
-
-  const onAutoAdvance = useEffectEvent((): void => {
-    if (reducedRef.current) return;
-    if (Date.now() < pausedUntil) return;
-    setActiveIndex((prev) => (prev + 1) % t.features.length);
-  });
-
-  useEffect(() => {
-    reducedRef.current = prefersReducedMotion();
-    if (reducedRef.current) return;
-
-    const id = window.setInterval(() => {
-      onAutoAdvance();
-    }, AUTO_MS);
-
-    return () => window.clearInterval(id);
-  }, [locale, t.features.length]);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -281,22 +155,6 @@ export function WhatWeBuild(): JSX.Element {
     return () => ctx.revert();
   }, [locale]);
 
-  const onPhraseKeyDown = (
-    event: KeyboardEvent<HTMLButtonElement>,
-    index: number,
-  ): void => {
-    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
-    event.preventDefault();
-    const delta = event.key === "ArrowRight" ? 1 : -1;
-    const next =
-      (index + delta + t.features.length) % t.features.length;
-    selectIndex(next, true);
-    const buttons = sectionRef.current?.querySelectorAll<HTMLButtonElement>(
-      "[data-build-phrase]",
-    );
-    buttons?.[next]?.focus();
-  };
-
   return (
     <section
       ref={sectionRef}
@@ -314,65 +172,7 @@ export function WhatWeBuild(): JSX.Element {
         </h2>
 
         <div className="mt-12 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-16">
-          <div data-build-reveal className="min-w-0">
-            <p
-              className="text-[clamp(1.25rem,2.4vw,1.75rem)] font-medium leading-[1.45] tracking-tight"
-              role="group"
-              aria-label={t.headline}
-            >
-              <span className="text-ink-3">{t.lead} </span>
-              {t.features.map((feature, index) => {
-                const isActive = index === activeIndex;
-                const isLast = index === t.features.length - 1;
-                return (
-                  <span key={feature.id}>
-                    <button
-                      type="button"
-                      data-build-phrase
-                      aria-pressed={isActive}
-                      onClick={() => selectIndex(index, true)}
-                      onKeyDown={(event) => onPhraseKeyDown(event, index)}
-                      className={cn(
-                        "rounded-sm transition-[color,text-shadow,opacity] duration-500 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/30",
-                        isActive
-                          ? "text-ink build-phrase-active"
-                          : "text-ink-3/70 hover:text-ink-2",
-                      )}
-                    >
-                      {feature.phrase}
-                    </button>
-                    <span className="text-ink-3/70">
-                      {isLast ? "." : ". "}
-                    </span>
-                  </span>
-                );
-              })}
-            </p>
-
-            <div
-              className="mt-10 border-t border-line pt-6"
-              aria-live="polite"
-            >
-              <div className="flex items-center gap-3">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-line bg-paper text-ink">
-                  <ActiveIcon className="size-4" />
-                </span>
-                <p className="font-sans text-sm font-medium tracking-tight text-ink">
-                  {active.label}
-                </p>
-              </div>
-              <p className="mt-3 max-w-md font-sans text-base leading-relaxed text-ink-2">
-                {active.description}
-              </p>
-            </div>
-          </div>
-
-          <div
-            data-build-reveal
-            className="min-w-0 lg:sticky lg:top-24 lg:-mr-4 xl:-mr-8"
-          >
-            <GlowPreview features={t.features} activeId={active.id} />
-          </div>
+          <BuildFeatures features={t.features} headline={t.headline} lead={t.lead} />
         </div>
 
         <p data-build-reveal className="mt-12 text-base text-ink-2">

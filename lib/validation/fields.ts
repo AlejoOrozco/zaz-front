@@ -44,10 +44,10 @@ export const phoneFieldSchema = z
     message: "Phone must be at least 7 digits.",
   });
 
+/** Optional on the contact wizard. Empty is valid; length is still capped. */
 export const messageFieldSchema = z
   .string()
   .trim()
-  .min(1, "Message is required.")
   .max(
     FIELD_LIMITS.message,
     `Message must be at most ${FIELD_LIMITS.message} characters.`,
@@ -69,14 +69,6 @@ export interface FieldMessages {
   phoneMax: string;
   messageRequired: string;
   messageMax: string;
-}
-
-function firstIssueMessage(
-  result: z.ZodSafeParseResult<string>,
-  fallback: string,
-): string | undefined {
-  if (result.success) return undefined;
-  return result.error.issues[0]?.message ?? fallback;
 }
 
 /**
@@ -127,9 +119,7 @@ export function validateContactFields(
 
   const message = messageFieldSchema.safeParse(values.message);
   if (!message.success) {
-    const raw = firstIssueMessage(message, messages.messageRequired) ?? "";
-    if (raw.includes("at most")) errors.message = messages.messageMax;
-    else errors.message = messages.messageRequired;
+    errors.message = messages.messageMax;
   }
 
   return errors;

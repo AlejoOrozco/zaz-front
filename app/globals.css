@@ -112,51 +112,6 @@ body {
   .star-btn-glow {
     animation: none !important;
   }
-
-  .build-glow-frame img {
-    transition: none !important;
-  }
-}
-
-/* What we build   soft glow preview + active phrase bloom */
-.build-glow-frame {
-  filter: drop-shadow(
-    0 20px 40px color-mix(in srgb, var(--ink) 18%, transparent)
-  );
-}
-
-/* Soft dissolve toward bottom-right, with rounded clip */
-.build-glow-mask {
-  overflow: hidden;
-  border-radius: 1rem 0 0 0;
-  -webkit-mask-image:
-    linear-gradient(
-      to right,
-      #000 0%,
-      #000 72%,
-      transparent 100%
-    ),
-    linear-gradient(
-      to bottom,
-      #000 0%,
-      #000 68%,
-      transparent 100%
-    );
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(
-      to right,
-      #000 0%,
-      #000 72%,
-      transparent 100%
-    ),
-    linear-gradient(
-      to bottom,
-      #000 0%,
-      #000 68%,
-      transparent 100%
-    );
-  mask-composite: intersect;
 }
 
 .build-phrase-active {
@@ -166,4 +121,50 @@ body {
 /* Required when the reCAPTCHA v3 badge is hidden: keep the form disclosure. */
 .grecaptcha-badge {
   visibility: hidden;
+}
+
+.contact-step-forward {
+  animation: contact-step-forward 280ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.contact-step-back {
+  animation: contact-step-back 240ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@keyframes contact-step-forward {
+  from {
+    opacity: 0;
+    transform: translate3d(14px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes contact-step-back {
+  from {
+    opacity: 0;
+    transform: translate3d(-14px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-step-forward,
+  .contact-step-back {
+    animation: contact-step-fade 160ms ease;
+  }
+}
+
+@keyframes contact-step-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }

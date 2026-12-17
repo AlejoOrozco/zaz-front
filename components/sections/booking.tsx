@@ -21,9 +21,19 @@ import {
 import { RecaptchaNotice } from "@/components/recaptcha/recaptcha-notice";
 import { useRecaptchaToken } from "@/components/recaptcha/use-recaptcha-token";
 import type { AvailabilitySlot } from "@/lib/booking/availability";
+import {
+  findSlotAt,
+  firstOpenClock,
+  recommendOpenHour,
+} from "@/lib/booking/open-hours";
+import {
+  BookingTimePicker,
+  type AvailabilityLoadStatus,
+} from "@/components/sections/booking-time-picker";
 import { FadeSwap } from "@/components/motion/fade-swap";
 import { PrivacyConsent } from "@/components/legal/privacy-consent";
 import { useSite, type Locale } from "@/components/shell/site-provider";
+import { useInView } from "@/lib/dom/use-in-view";
 import { RECAPTCHA_ACTIONS } from "@/lib/recaptcha/config";
 import { cn } from "@/lib/utils";
 import {
@@ -38,12 +48,8 @@ const copy = {
     headline: "Pick a time that works.",
     sub: `30-minute intro`,
     weekdays: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] as const,
-    timesLabel: "Available times",
-    noSlots: "No open slots this day. Try another date.",
     rateLimited:
       "Too many booking attempts were made in a short period. Please wait a few minutes and try again.",
-    availabilityRateLimited:
-      "Please wait a moment before loading more times.",
     recaptchaUnavailable:
       "We couldn't verify this request. Reload the page and try again.",
     recaptchaRejected:
@@ -70,12 +76,8 @@ const copy = {
     headline: "Elige un horario.",
     sub: `Intro de 30 minutos`,
     weekdays: ["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"] as const,
-    timesLabel: "Horarios disponibles",
-    noSlots: "No hay horarios este día. Prueba otra fecha.",
     rateLimited:
       "Se hicieron demasiados intentos en poco tiempo. Espera unos minutos e inténtalo de nuevo.",
-    availabilityRateLimited:
-      "Espera un momento antes de cargar más horarios.",
     recaptchaUnavailable:
       "No pudimos verificar la solicitud. Recarga la página e inténtalo de nuevo.",
     recaptchaRejected:
@@ -202,10 +204,18 @@ function buildMonthGrid(
   return cells;
 }
 
+const AVAILABILITY_LOAD_MARGIN = "800px 0px";
+
 export function Booking(): JSX.Element {
   const { locale } = useSite();
   const t = copy[locale];
   const { getRecaptchaToken } = useRecaptchaToken();
+  const sectionRef = useRef<HTMLElement>(null);
+  const shouldLoadAvailability = useInView(
+    sectionRef,
+    AVAILABILITY_LOAD_MARGIN,
+    true,
+  );
 
   const today = useMemo(() => formatBogotaToday(), []);
   const maxDate = useMemo(
@@ -218,10 +228,9 @@ export function Booking(): JSX.Element {
   const [viewMonth, setViewMonth] = useState(todayParts.month);
   const [date, setDate] = useState(today);
   const [slots, setSlots] = useState<AvailabilitySlot[]>([]);
-  const [loadingSlots, setLoadingSlots] = useState(false);
-  const [selectedSlot, setSelectedSlot] = useState<AvailabilitySlot | null>(
-    null,
-  );
+  const [availabilityStatus, setAvailabilityStatus] =
+    useState<AvailabilityLoadStatus>("idle");
+  const [time, setTime] = useState("09:00");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -260,32 +269,32 @@ export function Booking(): JSX.Element {
     (viewYear === maxParts.year && viewMonth < maxParts.month);
 
   useEffect(() => {
+    if (!shouldLoadAvailability) return;
+
     let cancelled = false;
     if (debounceRef.current) clearTimeout(debounceRef.current);
-    setSelectedSlot(null);
+
+    setAvailabilityStatus("loading");
+    setSlots([]);
     setError(null);
 
     debounceRef.current = setTimeout(() => {
-      setLoadingSlots(true);
       fetchAvailability(date)
         .then((result) => {
-          if (!cancelled) setSlots(result.slots);
+          if (cancelled) return;
+          setSlots(result.slots);
+          const first = firstOpenClock(result.slots, date);
+          if (first) setTime(first);
+          setAvailabilityStatus("ready");
         })
         .catch((err: unknown) => {
           if (cancelled) return;
           setSlots([]);
           if (err instanceof ApiRequestError && err.status === 429) {
-            setError(t.availabilityRateLimited);
+            setAvailabilityStatus("limited");
             return;
           }
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Unable to load availability.",
-          );
-        })
-        .finally(() => {
-          if (!cancelled) setLoadingSlots(false);
+          setAvailabilityStatus("error");
         });
     }, 200);
 
@@ -293,12 +302,15 @@ export function Booking(): JSX.Element {
       cancelled = true;
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
-  }, [date, t.availabilityRateLimited]);
+  }, [date, shouldLoadAvailability]);
 
   async function refreshSlots(): Promise<void> {
     const result = await fetchAvailability(date);
     setSlots(result.slots);
   }
+
+  const selectedSlot =
+    availabilityStatus === "ready" ? findSlotAt(slots, time) : null;
 
   function shiftMonth(delta: number): void {
     let month = viewMonth + delta;
@@ -349,13 +361,12 @@ export function Booking(): JSX.Element {
         privacyConsent: true,
       });
       const bookedStart = selectedSlot.startAt;
-      setSlots((current) =>
-        current.map((slot) =>
-          slot.startAt === bookedStart
-            ? { ...slot, available: false }
-            : slot,
-        ),
+      const remaining = slots.map((slot) =>
+        slot.startAt === bookedStart ? { ...slot, available: false } : slot,
       );
+      setSlots(remaining);
+      const next = recommendOpenHour(remaining, date, time);
+      if (next) setTime(next.hm);
       setSuccessMessage(result.message || t.success);
       setName("");
       setEmail("");
@@ -372,11 +383,16 @@ export function Booking(): JSX.Element {
       if (err instanceof ApiRequestError) {
         if (err.status === 409) {
           setError(t.slotTaken);
-          setSelectedSlot(null);
+          const takenAt = selectedSlot.startAt;
+          setSlots((current) =>
+            current.map((slot) =>
+              slot.startAt === takenAt ? { ...slot, available: false } : slot,
+            ),
+          );
           try {
             await refreshSlots();
           } catch {
-            /* ignore */
+            /* keep the optimistic unavailable state */
           }
         } else if (err.status === 429) {
           setError(t.rateLimited);
@@ -410,10 +426,9 @@ export function Booking(): JSX.Element {
     }
   }
 
-  const availableSlots = slots.filter((slot) => slot.available);
-
   return (
     <section
+      ref={sectionRef}
       id="book"
       className="relative scroll-mt-24 py-[clamp(5rem,12vw,10rem)]"
       aria-labelledby="booking-heading"
@@ -485,8 +500,8 @@ export function Booking(): JSX.Element {
                       type="button"
                       disabled={!cell.bookable}
                       onClick={() => {
-                        setDate(cell.date!);
-                        setSelectedSlot(null);
+                        if (!cell.date) return;
+                        setDate(cell.date);
                         setError(null);
                       }}
                       className={`relative mx-auto flex h-10 w-10 items-center justify-center rounded-full text-sm transition-colors ${
@@ -508,43 +523,17 @@ export function Booking(): JSX.Element {
             </div>
 
             <div className="min-w-0">
-              <p className="text-[0.7rem] uppercase tracking-[0.12em] text-ink-3">
-                {t.timesLabel}
-              </p>
-              <p className="mt-1 text-sm text-ink-2 capitalize">
-                {formatSelectedDay(date, locale)}
-              </p>
-
-              <div className="mt-4 max-h-[16rem] overflow-y-auto pr-1">
-                {loadingSlots ? (
-                  <p className="text-sm text-ink-3">…</p>
-                ) : availableSlots.length === 0 ? (
-                  <p className="text-sm text-ink-3">{t.noSlots}</p>
-                ) : (
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                    {availableSlots.map((slot) => {
-                      const selected = selectedSlot?.startAt === slot.startAt;
-                      return (
-                        <button
-                          key={slot.startAt}
-                          type="button"
-                          onClick={() => {
-                            setSelectedSlot(slot);
-                            setError(null);
-                          }}
-                          className={`rounded-full border px-3 py-2.5 text-sm transition-colors active:scale-[0.97] ${
-                            selected
-                              ? "border-ink bg-ink text-paper"
-                              : "border-line text-ink hover:border-ink/40"
-                          }`}
-                        >
-                          {formatSlotLabel(slot.startAt, locale)}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
+              <BookingTimePicker
+                day={date}
+                dayLabel={formatSelectedDay(date, locale)}
+                slots={slots}
+                status={availabilityStatus}
+                time={time}
+                onTimeChange={(next) => {
+                  setTime(next);
+                  setError(null);
+                }}
+              />
 
               {selectedSlot ? (
                 <form
@@ -598,7 +587,7 @@ export function Booking(): JSX.Element {
                     />
 
                     {error ? (
-                      <p className="text-sm text-red-500" role="alert">
+                      <p className="text-sm leading-relaxed text-ink" role="alert">
                         {error}
                       </p>
                     ) : null}
@@ -626,7 +615,7 @@ export function Booking(): JSX.Element {
               ) : null}
 
               {!selectedSlot && error ? (
-                <p className="mt-4 text-sm text-red-500" role="alert">
+                <p className="mt-4 max-w-md text-sm leading-relaxed text-ink" role="alert">
                   {error}
                 </p>
               ) : null}
@@ -643,7 +632,6 @@ export function Booking(): JSX.Element {
                 className="mt-4 text-sm text-ink-2 underline underline-offset-4 transition-colors hover:text-ink"
                 onClick={() => {
                   setSuccessMessage(null);
-                  setSelectedSlot(null);
                 }}
               >
                 {t.back}

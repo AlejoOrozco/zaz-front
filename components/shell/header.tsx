@@ -35,24 +35,26 @@ export function Header(): JSX.Element {
 
   useEffect(() => {
     const header = headerRef.current;
+    if (!header || isHome || prefersReducedMotion()) return;
+
+    const entrance = ensureGsap().from(header.querySelectorAll(":scope > *"), {
+      opacity: 0,
+      y: -12,
+      duration: 0.7,
+      ease: "power3.out",
+      delay: 0.05,
+      clearProps: "transform",
+    });
+    return () => {
+      entrance.revert();
+    };
+  }, [isHome]);
+
+  useEffect(() => {
+    const header = headerRef.current;
     if (!header) return;
 
-    const gsap = ensureGsap();
-    const reduced = prefersReducedMotion();
-
-    // Entrance only — hide/show is CSS so it never fights GSAP transforms.
-    const ctx = gsap.context(() => {
-      gsap.from(header.querySelectorAll(":scope > *"), {
-        opacity: 0,
-        y: -12,
-        duration: 0.7,
-        ease: "power3.out",
-        delay: 0.05,
-        clearProps: "transform",
-      });
-    }, header);
-
-    if (reduced) {
+    if (prefersReducedMotion()) {
       const onScrollSolid = (): void => {
         header.classList.toggle("header-solid", window.scrollY > 80);
       };
@@ -60,7 +62,6 @@ export function Header(): JSX.Element {
       onScrollSolid();
       return () => {
         window.removeEventListener("scroll", onScrollSolid);
-        ctx.revert();
       };
     }
 
@@ -130,7 +131,6 @@ export function Header(): JSX.Element {
 
     return () => {
       window.removeEventListener("scroll", onScroll);
-      ctx.revert();
     };
   }, []);
 

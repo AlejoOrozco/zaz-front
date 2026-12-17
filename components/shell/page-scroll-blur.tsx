@@ -13,9 +13,9 @@ export function PageScrollBlur(): JSX.Element {
       <GradualBlur
         target="page"
         position="top"
-        height="5rem"
-        strength={2}
-        divCount={5}
+        height="3.25rem"
+        strength={1.4}
+        divCount={4}
         curve="bezier"
         opacity={1}
         zIndex={30}
@@ -23,9 +23,9 @@ export function PageScrollBlur(): JSX.Element {
       <GradualBlur
         target="page"
         position="bottom"
-        height="6rem"
-        strength={2.5}
-        divCount={6}
+        height="3.5rem"
+        strength={1.45}
+        divCount={4}
         curve="bezier"
         exponential
         opacity={1}

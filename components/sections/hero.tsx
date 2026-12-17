@@ -54,6 +54,29 @@ function useEntropySize(): number {
   return size;
 }
 
+function scrubHero(
+  section: HTMLElement,
+  target: HTMLElement,
+  end: { y: number; opacity: number },
+): void {
+  ensureGsap().fromTo(
+    target,
+    { y: 0, opacity: 1 },
+    {
+      ...end,
+      ease: "none",
+      immediateRender: false,
+      scrollTrigger: {
+        trigger: section,
+        start: "top top",
+        end: "bottom top",
+        scrub: true,
+        invalidateOnRefresh: true,
+      },
+    },
+  );
+}
+
 export function Hero(): JSX.Element {
   const { locale, theme } = useSite();
   const t = copy[locale];
@@ -61,78 +84,18 @@ export function Hero(): JSX.Element {
   const sectionRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const graphicRef = useRef<HTMLDivElement>(null);
+  const floatRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
     const content = contentRef.current;
     const graphic = graphicRef.current;
-    if (!section || !content || !graphic) return;
+    if (!section || !content || !graphic || prefersReducedMotion()) return;
 
-    const gsap = ensureGsap();
-    const reduced = prefersReducedMotion();
-    const floatTarget = graphic.querySelector("[data-hero-float]");
-
-    const ctx = gsap.context(() => {
-      const headline = content.querySelector("[data-hero-headline]");
-      const sub = content.querySelector("[data-hero-sub]");
-      const actions = content.querySelector("[data-hero-actions]");
-
-      if (reduced) {
-        gsap.set([headline, sub, actions, graphic, floatTarget], {
-          clearProps: "all",
-        });
-        return;
-      }
-
-      // Intro + idle float live on the INNER node so they never fight scroll scrub.
-      const introTarget = floatTarget ?? graphic;
-      const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
-      intro
-        .from(introTarget, { opacity: 0, scale: 0.94, y: 24, duration: 1.1 }, 0)
-        .from(headline, { opacity: 0, y: 36, duration: 0.95 }, 0.15)
-        .from(sub, { opacity: 0, y: 22, duration: 0.8 }, 0.35)
-        .from(actions, { opacity: 0, y: 18, duration: 0.7 }, 0.5);
-
-      if (floatTarget) {
-        idleFloat(floatTarget, { y: 10, duration: 3.6 });
-      }
-
-      // Explicit fromTo so scroll-back restores opacity: 1 (not a mid-intro value).
-      gsap.fromTo(
-        graphic,
-        { y: 0, opacity: 1 },
-        {
-          y: -80,
-          opacity: 0.35,
-          ease: "none",
-          immediateRender: false,
-          scrollTrigger: {
-            trigger: section,
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
-            invalidateOnRefresh: true,
-          },
-        },
-      );
-
-      gsap.fromTo(
-        content,
-        { y: 0, opacity: 1 },
-        {
-          y: -40,
-          opacity: 0.15,
-          ease: "none",
-          immediateRender: false,
-          scrollTrigger: {
-            trigger: section,
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
-            invalidateOnRefresh: true,
-          },
-        },
-      );
+    const ctx = ensureGsap().context(() => {
+      if (floatRef.current) idleFloat(floatRef.current, { y: 10, duration: 3.6 });
+      scrubHero(section, graphic, { y: -80, opacity: 0.35 });
+      scrubHero(section, content, { y: -40, opacity: 0.15 });
     }, section);
 
     return () => {
@@ -148,21 +111,15 @@ export function Hero(): JSX.Element {
     >
       <div className="mx-auto grid w-full max-w-[1200px] items-center gap-12 px-6 md:grid-cols-2 md:gap-10 md:px-8 lg:gap-16">
         <div ref={contentRef} className="flex flex-col items-start text-left">
-          <h1
-            data-hero-headline
-            className="max-w-[14ch] font-sans text-[clamp(2.75rem,7vw,5.5rem)] font-semibold leading-[1.02] tracking-tight text-ink"
-          >
+          <h1 className="max-w-[14ch] font-sans text-[clamp(2.75rem,7vw,5.5rem)] font-semibold leading-[1.02] tracking-tight text-ink">
             {t.headline}
           </h1>
 
-          <p
-            data-hero-sub
-            className="mt-6 max-w-md text-base leading-relaxed text-ink-2 md:text-lg"
-          >
+          <p className="mt-6 max-w-md text-base leading-relaxed text-ink-2 md:text-lg">
             {t.sub}
           </p>
 
-          <div data-hero-actions className="mt-8 flex flex-wrap items-center gap-3">
+          <div className="mt-8 flex flex-wrap items-center gap-3">
             <BookCallButton href="#book">{t.book}</BookCallButton>
             <a
               href="#why"
@@ -177,7 +134,7 @@ export function Hero(): JSX.Element {
           ref={graphicRef}
           className="flex justify-center will-change-transform md:justify-end"
         >
-          <div data-hero-float className="will-change-transform">
+          <div ref={floatRef} className="will-change-transform">
             <Entropy
               size={size}
               theme={theme}

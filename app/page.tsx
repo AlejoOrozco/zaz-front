@@ -1,4 +1,5 @@
 import type { JSX } from "react";
+import { ZazMark } from "@/components/brand/zaz-mark";
 import { Header } from "@/components/shell/header";
 import { Footer } from "@/components/shell/footer";
 import { PageBackground } from "@/components/shell/page-background";
@@ -11,25 +12,31 @@ import { Founder } from "@/components/sections/founder";
 import { RecaptchaProvider } from "@/components/recaptcha/recaptcha-provider";
 import { Contact } from "@/components/sections/contact";
 import { Booking } from "@/components/sections/booking";
+import styles from "./intro.module.css";
 
 export default function Home(): JSX.Element {
   return (
     <>
       <PageBackground />
-      <PageScrollBlur />
-      <Header />
-      <main className="relative z-0">
-        <Hero />
-        <WhyZaz />
-        <WhatWeBuild />
-        <WhatIOffer />
-        <Founder />
-        <RecaptchaProvider>
-          <Booking />
-          <Contact />
-        </RecaptchaProvider>
-      </main>
-      <Footer />
+      <div className={styles.intro} aria-hidden="true">
+        <ZazMark />
+      </div>
+      <div className={styles.content}>
+        <PageScrollBlur />
+        <Header />
+        <main className="relative z-0">
+          <Hero />
+          <WhyZaz />
+          <WhatWeBuild />
+          <WhatIOffer />
+          <Founder />
+          <RecaptchaProvider>
+            <Booking />
+            <Contact />
+          </RecaptchaProvider>
+        </main>
+        <Footer />
+      </div>
     </>
   );
 }

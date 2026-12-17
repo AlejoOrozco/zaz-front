@@ -1,0 +1,48 @@
+.frame {
+  filter: drop-shadow(0 16px 32px color-mix(in srgb, var(--ink) 12%, transparent));
+}
+
+.mask {
+  /* The screenshots are ~2:1. Keep the whole width and dissolve the bottom
+     before the shortest screenshot ends. */
+  aspect-ratio: 2 / 1;
+  isolation: isolate;
+  overflow: hidden;
+  border-top-left-radius: 1rem;
+  --fade-right: linear-gradient(
+    to right,
+    #000 78%,
+    rgb(0 0 0 / 96%) 83%,
+    rgb(0 0 0 / 80%) 88%,
+    rgb(0 0 0 / 50%) 92%,
+    rgb(0 0 0 / 18%) 96%,
+    rgb(0 0 0 / 4%) 98.5%,
+    transparent 100%
+  );
+  --fade-bottom: linear-gradient(
+    to bottom,
+    #000 75%,
+    rgb(0 0 0 / 96%) 80%,
+    rgb(0 0 0 / 80%) 85%,
+    rgb(0 0 0 / 50%) 89%,
+    rgb(0 0 0 / 18%) 93%,
+    rgb(0 0 0 / 4%) 95%,
+    transparent 96%
+  );
+  -webkit-mask-image: var(--fade-right), var(--fade-bottom);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--fade-right), var(--fade-bottom);
+  mask-composite: intersect;
+}
+
+.image {
+  object-fit: contain;
+  object-position: center top;
+  opacity: 0;
+  /* Complementary opacities add to one instead of dimming mid-crossfade. */
+  mix-blend-mode: plus-lighter;
+}
+
+.image:first-child {
+  opacity: 1;
+}

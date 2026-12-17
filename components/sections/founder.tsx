@@ -8,8 +8,7 @@ import {
   ensureGsap,
   prefersReducedMotion,
 } from "@/components/motion/gsap-setup";
-
-const FOUNDER_PORTRAIT = "/images/founder/alejandro.jpeg";
+import { FOUNDER_PORTRAIT } from "@/lib/images";
 
 const copy = {
   en: {
@@ -83,7 +82,8 @@ export function Founder(): JSX.Element {
           className="relative mx-auto w-full max-w-sm will-change-transform"
         >
           <TiltedCard
-            imageSrc={FOUNDER_PORTRAIT}
+            imageSrc={FOUNDER_PORTRAIT.src}
+            sizes={FOUNDER_PORTRAIT.sizes}
             altText={t.portraitAlt}
             containerHeight="400px"
             containerWidth="100%"
