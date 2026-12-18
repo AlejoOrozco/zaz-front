@@ -27,6 +27,10 @@ const SiteContext = createContext<SiteContextValue | null>(null);
 const LOCALE_KEY = "zaz-locale";
 const THEME_KEY = "zaz-theme";
 const SITE_EVENT = "zaz-site-change";
+const THEME_COLORS = {
+  dark: "#0a0a0a",
+  light: "#ffffff",
+} satisfies Record<Theme, string>;
 
 function emitSiteChange(): void {
   window.dispatchEvent(new Event(SITE_EVENT));
@@ -99,7 +103,13 @@ export function SiteProvider({
     [locale, theme, setLocale, setTheme, toggleTheme],
   );
 
-  return <SiteContext.Provider value={value}>{children}</SiteContext.Provider>;
+  return (
+    <SiteContext.Provider value={value}>
+      <meta name="theme-color" content={THEME_COLORS[theme]} />
+      <meta name="color-scheme" content={theme} />
+      {children}
+    </SiteContext.Provider>
+  );
 }
 
 export function useSite(): SiteContextValue {

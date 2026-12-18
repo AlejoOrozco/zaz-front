@@ -34,7 +34,7 @@ export default function RootLayout({
       data-theme="dark"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-transparent font-sans text-ink">
+      <body className="isolate min-h-full font-sans text-ink">
         <SiteProvider>{children}</SiteProvider>
       </body>
     </html>
