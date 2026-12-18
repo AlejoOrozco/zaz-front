@@ -38,10 +38,7 @@ interface ContactEmailPayload {
   messageId: string;
 }
 
-/**
- * Sends owner notification. Throws on transport failure so callers can log.
- * Never include secrets or owner address in client responses.
- */
+/** Never include secrets or owner address in client responses. */
 export async function sendMeetingNotification(
   payload: MeetingEmailPayload,
 ): Promise<void> {

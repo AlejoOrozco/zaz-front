@@ -1,6 +1,7 @@
 import { RATE_LIMITS } from "@/lib/booking/config";
 import { buildAvailability } from "@/lib/booking/availability";
 import { getOccupiedIntervalsForDate } from "@/lib/booking/booking-conflicts";
+import { isDateWithinBookingHorizon } from "@/lib/booking/time";
 import {
   getClientIp,
   jsonError,
@@ -32,11 +33,11 @@ export async function GET(request: Request): Promise<Response> {
   }
 
   try {
-    const occupied = await getOccupiedIntervalsForDate(parsed.data.date);
-    const availability = buildAvailability({
-      date: parsed.data.date,
-      occupied,
-    });
+    const date = parsed.data.date;
+    const occupied = isDateWithinBookingHorizon(date)
+      ? await getOccupiedIntervalsForDate(date)
+      : [];
+    const availability = buildAvailability({ date, occupied });
     return Response.json(availability, { status: 200 });
   } catch {
     return jsonError(500, {

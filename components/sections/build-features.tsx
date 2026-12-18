@@ -12,7 +12,7 @@ import { useInView } from "@/lib/dom/use-in-view";
 import { cn } from "@/lib/utils";
 import { BuildPreview, type BuildFeatureId } from "./build-preview";
 
-export interface BuildFeature {
+interface BuildFeature {
   id: BuildFeatureId;
   phrase: string;
   label: string;
@@ -128,20 +128,34 @@ export function BuildFeatures(props: BuildFeaturesProps): JSX.Element {
     <>
       <div data-build-reveal className="min-w-0">
         <FeaturePhrases {...props} activeIndex={activeIndex} select={select} />
-        <p
-          className="mt-10 border-t border-line pt-6 font-sans text-base leading-relaxed text-ink-2"
-          aria-live="polite"
-        >
-          <span className="font-medium text-ink">{active.label}:</span>{" "}
-          {active.description}
-        </p>
+        <ul className="mt-10 space-y-5 border-t border-line pt-6">
+          {features.map((feature) => {
+            const isActive = feature.id === active.id;
+            return (
+              <li key={feature.id}>
+                <h3
+                  className={
+                    isActive
+                      ? "text-base font-medium text-ink"
+                      : "text-base font-medium text-ink-2"
+                  }
+                >
+                  {feature.label}
+                </h3>
+                <p className="mt-1 max-w-xl text-base leading-relaxed text-ink-2">
+                  {feature.description}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
       </div>
       <div
         ref={previewRef}
         data-build-reveal
         className="min-w-0 lg:sticky lg:top-24 lg:-mr-4 xl:-mr-8"
       >
-        <BuildPreview activeId={active.id} />
+        <BuildPreview activeId={active.id} alt={active.label} />
       </div>
     </>
   );

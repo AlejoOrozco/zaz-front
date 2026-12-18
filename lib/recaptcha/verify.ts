@@ -1,7 +1,4 @@
-/**
- * Server-only Google reCAPTCHA v3 verification.
- * Never import this module from client components.
- */
+/** Server-only. Never import this module from client components. */
 
 import {
   RECAPTCHA_MIN_SCORE,
@@ -16,7 +13,7 @@ export interface RecaptchaVerifyParams {
   readonly remoteIp: string;
 }
 
-export type RecaptchaVerifyResult =
+type RecaptchaVerifyResult =
   | { ok: true; score: number }
   | { ok: false; reason: "misconfigured" | "unavailable" | "rejected" };
 

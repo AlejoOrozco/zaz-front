@@ -5,7 +5,7 @@ import { motion, useReducedMotion } from "motion/react";
 import "./fold-send.css";
 import { PlaneGlyph, StatusGlyph, ease, type Stage } from "./fold-send-glyph";
 
-export interface FoldSendProps {
+interface FoldSendProps {
   onSend?: () => void | Promise<void>;
   onSuccess?: () => void;
   onError?: (reason: unknown) => void;

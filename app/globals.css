@@ -176,7 +176,6 @@ body {
   }
 }
 
-/* Symmetric ease-in-out: columns rest, accelerate, then settle. */
 .booking-schedule {
   display: grid;
   align-items: start;

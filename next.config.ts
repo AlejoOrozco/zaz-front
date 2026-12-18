@@ -4,8 +4,6 @@ import { OPTIMIZED_IMAGE_QUALITY } from "./lib/images";
 const nextConfig: NextConfig = {
   devIndicators: false,
   images: {
-    // AVIF when the browser accepts it, WebP otherwise. Both are resized
-    // to the widths below instead of shipping the original file.
     formats: ["image/avif", "image/webp"],
     qualities: [OPTIMIZED_IMAGE_QUALITY],
     // Portrait is 320px CSS. Previews top out near 605px.

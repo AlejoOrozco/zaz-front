@@ -20,7 +20,7 @@ import {
 } from 'motion/react';
 import './time-wheel.css';
 
-export interface TimeWheelProps {
+interface TimeWheelProps {
   value?: string;
   defaultValue?: string;
   onChange?: (value: string) => void;

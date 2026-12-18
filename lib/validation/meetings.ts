@@ -7,7 +7,6 @@ import {
 import { privacyConsentSchema } from "@/lib/validation/privacy-consent";
 import { recaptchaTokenSchema } from "@/lib/validation/recaptcha";
 
-/** ISO-8601 datetime with offset, e.g. 2026-08-15T15:00:00-05:00 */
 const startAtSchema = z
   .string()
   .trim()
@@ -16,7 +15,7 @@ const startAtSchema = z
     message: "Meeting time must be a valid ISO-8601 timestamp.",
   });
 
-export const createMeetingSchema = z.object({
+const createMeetingSchema = z.object({
   name: nameFieldSchema,
   email: emailFieldSchema,
   phone: phoneFieldSchema,
@@ -28,7 +27,6 @@ export const createMeetingRequestSchema = createMeetingSchema.extend({
   privacyConsent: privacyConsentSchema,
 });
 
-/** Calendar date in America/Bogota, YYYY-MM-DD */
 export const availabilityQuerySchema = z.object({
   date: z
     .string()

@@ -10,23 +10,16 @@ import { BuildFeatures } from "./build-features";
 
 const copy = {
   en: {
-    headline: "If you can describe it, I can build it.",
+    headline: "Websites, shops, and custom software.",
     lead: "I build",
     closing: "Don't see what you need? That's the point. Let's create something.",
     features: [
       {
-        id: "animated-web-pages",
-        phrase: "animated web pages",
-        label: "Animated web pages",
-        description:
-          "Sites with motion that feels intentional, presence, not noise.",
-      },
-      {
         id: "web-pages",
-        phrase: "web pages",
-        label: "Web pages",
+        phrase: "websites",
+        label: "Websites",
         description:
-          "Clear, fast pages that carry your brand and convert visitors.",
+          "Clear, fast pages for a business in the Oriente Antioqueño, with hosting and security included.",
       },
       {
         id: "landing-pages",
@@ -37,22 +30,15 @@ const copy = {
       },
       {
         id: "shops",
-        phrase: "shops",
-        label: "Shops",
+        phrase: "online shops",
+        label: "Online shops",
         description:
-          "Storefronts that sell with presence, from catalog to checkout.",
-      },
-      {
-        id: "mobile-apps",
-        phrase: "mobile apps",
-        label: "Mobile apps",
-        description:
-          "Apps that feel native in the hand, calm, clear, and useful.",
+          "Storefronts that sell, from catalog to payment, sized to your budget.",
       },
       {
         id: "personalized-software",
-        phrase: "personalized software",
-        label: "Personalized software",
+        phrase: "custom software",
+        label: "Custom software",
         description:
           "Tools shaped around your process, never a reused template.",
       },
@@ -63,26 +49,33 @@ const copy = {
         description:
           "Agents that handle real work inside your workflows.",
       },
+      {
+        id: "mobile-apps",
+        phrase: "mobile apps",
+        label: "Mobile apps",
+        description:
+          "Apps that feel native in the hand, calm, clear, and useful.",
+      },
+      {
+        id: "animated-web-pages",
+        phrase: "sites with motion",
+        label: "Sites with motion",
+        description:
+          "Sites with motion that feels intentional, presence, not noise.",
+      },
     ],
   },
   es: {
-    headline: "Si puedes describirlo, puedo construirlo.",
+    headline: "Páginas web, tiendas y software a la medida.",
     lead: "Construyo",
     closing: "¿No ves lo tuyo? De eso se trata, creemos algo.",
     features: [
-      {
-        id: "animated-web-pages",
-        phrase: "páginas web animadas",
-        label: "Páginas web animadas",
-        description:
-          "Sitios con movimiento intencional, presencia, no ruido.",
-      },
       {
         id: "web-pages",
         phrase: "páginas web",
         label: "Páginas web",
         description:
-          "Páginas claras y rápidas que cargan tu marca y convierten.",
+          "Páginas claras y rápidas para un negocio del Oriente Antioqueño, con hosting y seguridad incluidos.",
       },
       {
         id: "landing-pages",
@@ -93,17 +86,10 @@ const copy = {
       },
       {
         id: "shops",
-        phrase: "tiendas",
-        label: "Tiendas",
+        phrase: "tiendas virtuales",
+        label: "Tiendas virtuales",
         description:
-          "Tiendas que venden con presencia, del catálogo al checkout.",
-      },
-      {
-        id: "mobile-apps",
-        phrase: "apps para móviles",
-        label: "Apps para móviles",
-        description:
-          "Apps que se sienten nativas en la mano, claras, útiles, sin ruido.",
+          "Tiendas que venden, del catálogo al pago, ajustadas a tu presupuesto.",
       },
       {
         id: "personalized-software",
@@ -117,7 +103,21 @@ const copy = {
         phrase: "agentes de IA",
         label: "Agentes de IA",
         description:
-          "Agentes que hacen trabajo real en tus flujos.",
+          "Agentes que hacen trabajo real dentro de tu proceso.",
+      },
+      {
+        id: "mobile-apps",
+        phrase: "apps móviles",
+        label: "Apps móviles",
+        description:
+          "Apps que se sienten nativas en la mano, claras y útiles.",
+      },
+      {
+        id: "animated-web-pages",
+        phrase: "sitios con movimiento",
+        label: "Sitios con movimiento",
+        description:
+          "Sitios con movimiento intencional: presencia, no ruido.",
       },
     ],
   },

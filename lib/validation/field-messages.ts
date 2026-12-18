@@ -12,7 +12,6 @@ export const fieldMessagesByLocale: Record<"en" | "es", FieldMessages> = {
     phoneDigits: "Phone can only contain numbers.",
     phoneMin: "Phone must be at least 7 digits.",
     phoneMax: "Phone is too long.",
-    messageRequired: "Message is required.",
     messageMax: "Message is too long.",
   },
   es: {
@@ -26,7 +25,6 @@ export const fieldMessagesByLocale: Record<"en" | "es", FieldMessages> = {
     phoneDigits: "El teléfono solo puede contener números.",
     phoneMin: "El teléfono debe tener al menos 7 dígitos.",
     phoneMax: "El teléfono es demasiado largo.",
-    messageRequired: "El mensaje es obligatorio.",
     messageMax: "El mensaje es demasiado largo.",
   },
 };

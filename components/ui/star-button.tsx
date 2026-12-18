@@ -13,7 +13,6 @@ type StarButtonBaseProps = {
   children: ReactNode;
   duration?: number;
   lightColor?: string;
-  /** Thickness of the inner light ring (px). */
   borderWidth?: number;
   className?: string;
   darkFace?: boolean;
@@ -49,7 +48,7 @@ export function StarButton({
   } as CSSProperties;
 
   const classes = cn(
-    "group/star-button relative inline-flex h-10 items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-opacity hover:opacity-95 disabled:pointer-events-none disabled:opacity-50",
+    "relative inline-flex h-10 items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-opacity hover:opacity-95 disabled:pointer-events-none disabled:opacity-50",
     className,
   );
 

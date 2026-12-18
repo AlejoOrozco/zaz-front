@@ -11,11 +11,6 @@ interface BookCallButtonProps {
   className?: string;
 }
 
-/**
- * Theme-aware schedule/book CTA.
- * Light page → dark starry face + white border light (matches design).
- * Dark page → light face + dark border light.
- */
 export function BookCallButton({
   children,
   href = "#book",

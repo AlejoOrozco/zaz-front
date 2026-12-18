@@ -22,14 +22,14 @@ export function ReviewStepView({
 }): JSX.Element {
   return (
     <div>
-      <h2
+      <h3
         ref={headingRef}
         id="contact-heading"
         tabIndex={-1}
-        className="max-w-xl font-sans text-[clamp(1.75rem,4vw,2.6rem)] font-semibold leading-[1.08] tracking-tight outline-none"
+        className="max-w-xl font-sans text-[clamp(1.35rem,3vw,1.85rem)] font-semibold leading-[1.15] tracking-tight outline-none"
       >
         {copy.reviewQ}
-      </h2>
+      </h3>
       <p className="mt-2 text-sm text-invert-fg/55">{copy.reviewSub}</p>
       <ReviewList values={values} copy={copy} onEdit={onEdit} />
       <PrivacyNotice tone="invert" className="mt-5" />

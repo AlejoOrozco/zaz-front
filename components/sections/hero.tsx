@@ -12,16 +12,18 @@ import { idleFloat } from "@/components/motion/helpers";
 
 const copy = {
   en: {
-    headline: "Your ideas into software.",
-    sub: "Save time, automate your work, and ease your workflow all within your budget.",
+    kicker: "Oriente Antioqueño",
+    headline: "Websites and custom software.",
+    sub: "For businesses in Rionegro, Marinilla, El Carmen de Viboral, Guarne, and the rest of eastern Antioquia. The scope fits your budget. Hosting, security, and maintenance are included.",
     book: "Book a call",
-    why: "See why zaz",
+    why: "How I work",
   },
   es: {
-    headline: "Tus ideas, un software.",
-    sub: "Ahorra tiempo, automatiza tu trabajo y simplifica tu vida. Todo dentro de tu presupuesto.",
+    kicker: "Oriente Antioqueño",
+    headline: "Páginas web y software a la medida.",
+    sub: "Para negocios en Rionegro, Marinilla, El Carmen de Viboral, Guarne y el resto del Oriente. El alcance se ajusta a tu presupuesto. Hosting, seguridad y mantenimiento van incluidos.",
     book: "Agenda una llamada",
-    why: "Por qué zaz",
+    why: "Cómo trabajo",
   },
 } as const;
 
@@ -111,7 +113,10 @@ export function Hero(): JSX.Element {
     >
       <div className="mx-auto grid w-full max-w-[1200px] items-center gap-12 px-6 md:grid-cols-2 md:gap-10 md:px-8 lg:gap-16">
         <div ref={contentRef} className="flex flex-col items-start text-left">
-          <h1 className="max-w-[14ch] font-sans text-[clamp(2.75rem,7vw,5.5rem)] font-semibold leading-[1.02] tracking-tight text-ink">
+          <p className="text-sm font-medium tracking-tight text-ink-2">
+            {t.kicker}
+          </p>
+          <h1 className="mt-4 max-w-[16ch] font-sans text-[clamp(2.4rem,6vw,4.6rem)] font-semibold leading-[1.05] tracking-tight text-ink">
             {t.headline}
           </h1>
 

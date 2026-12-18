@@ -3,11 +3,9 @@ import { cn } from "@/lib/utils";
 
 interface ZazMarkProps {
   className?: string;
-  /** Accessible name. Omit when the mark sits inside a labeled lockup. */
   title?: string;
 }
 
-/** Geometric zaz mark. Color via `currentColor` / text-* utilities. */
 export function ZazMark({ className, title }: ZazMarkProps): JSX.Element {
   return (
     <svg

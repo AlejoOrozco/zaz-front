@@ -16,12 +16,6 @@ interface ContactSphereProps {
   label?: string;
 }
 
-/**
- * Sphere for the inverted contact section.
- * Dark page → light section, black sphere, white label.
- * Light page → dark section, white sphere, black label.
- * The WebGL shader stays unloaded until the section is near the viewport.
- */
 export function ContactSphere({
   className,
   label = "contact",

@@ -1,10 +1,7 @@
 /** Matches `images.qualities` in next.config.ts. */
 export const OPTIMIZED_IMAGE_QUALITY = 75;
 
-/**
- * Portrait is painted at 320px. The build previews top out near 605px.
- * `next/image` turns these into the srcset widths the browser is allowed to pick.
- */
+/** Portrait is painted at 320px. The build previews top out near 605px. */
 export const FOUNDER_PORTRAIT = {
   src: "/images/founder/alejandro.jpeg",
   sizes: "320px",

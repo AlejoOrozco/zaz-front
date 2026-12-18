@@ -43,14 +43,14 @@ export function QuestionStepView({
           {copy.optional}
         </p>
       ) : null}
-      <h2
+      <h3
         ref={headingRef}
         id="contact-heading"
         tabIndex={-1}
-        className="max-w-xl font-sans text-[clamp(1.75rem,4vw,2.6rem)] font-semibold leading-[1.08] tracking-tight outline-none"
+        className="max-w-xl font-sans text-[clamp(1.35rem,3vw,1.85rem)] font-semibold leading-[1.15] tracking-tight outline-none"
       >
         {prompt.question}
-      </h2>
+      </h3>
       <AnswerField
         step={step}
         fieldRef={fieldRef}
