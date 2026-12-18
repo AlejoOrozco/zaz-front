@@ -65,7 +65,6 @@ export function Header(): JSX.Element {
       };
     }
 
-    // Need sustained travel in one direction before toggling (kills jitter).
     const HIDE_AFTER_PX = 72;
     const SHOW_AFTER_PX = 56;
     const ALWAYS_SHOW_BELOW = 96;
@@ -100,7 +99,6 @@ export function Header(): JSX.Element {
 
       if (Math.abs(delta) < JITTER_PX) return;
 
-      // Direction change resets the run — avoids flip-flopping.
       if (
         (accumulated > 0 && delta < 0) ||
         (accumulated < 0 && delta > 0)
@@ -149,15 +147,9 @@ export function Header(): JSX.Element {
           <a href={homeHref("#why")} className="px-2 transition-colors hover:text-ink">
             {t.why}
           </a>
-          <span className="text-ink-3" aria-hidden="true">
-            
-          </span>
           <a href={homeHref("#build")} className="px-2 transition-colors hover:text-ink">
             {t.build}
           </a>
-          <span className="text-ink-3" aria-hidden="true">
-            
-          </span>
           <a href={homeHref("#offer")} className="px-2 transition-colors hover:text-ink">
             {t.offer}
           </a>

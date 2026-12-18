@@ -1,7 +1,4 @@
-/**
- * Simple in-memory sliding-window rate limiter (per process).
- * Fine for early single-instance deploys; resets on cold start.
- */
+/** In-memory per process; resets on cold start. */
 
 interface RateLimitConfig {
   maxRequests: number;

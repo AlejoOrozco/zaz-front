@@ -3,10 +3,6 @@
 import type { JSX } from "react";
 import { GradualBlur } from "@/components/motion/gradual-blur";
 
-/**
- * Fixed edge blur while scrolling the page.
- * Keeps z-index below the header controls but above page content.
- */
 export function PageScrollBlur(): JSX.Element {
   return (
     <>

@@ -9,7 +9,6 @@ function isOnScreen(target: Element): boolean {
   );
 }
 
-/** Stops a paint loop while the element is offscreen or the tab is hidden. */
 export function bindOffscreenPlayback(
   target: Element,
   onPlayingChange: (playing: boolean) => void,

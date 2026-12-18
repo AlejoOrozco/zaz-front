@@ -56,8 +56,6 @@
   }
 }
 
-/* Peak speed at 60% of the distance in. Matched slopes keep the
-   strokes moving through alignment, then mirror the motion on exit. */
 @keyframes glide {
   from {
     transform: translate(var(--x), calc(var(--x) * -0.5));

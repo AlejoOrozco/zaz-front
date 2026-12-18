@@ -19,7 +19,6 @@ interface BogotaDateParts {
   hour: number;
   minute: number;
   second: number;
-  /** 0 = Sunday … 6 = Saturday */
   weekday: number;
 }
 
@@ -70,10 +69,7 @@ function getBogotaParts(date: Date): BogotaDateParts {
   };
 }
 
-/**
- * Absolute UTC instant from Bogota wall clock.
- * `hour` may be 24 to represent end-of-day midnight.
- */
+/** `hour` may be 24 to represent end-of-day midnight. */
 export function bogotaWallTimeToUtc(
   year: number,
   month: number,
@@ -124,7 +120,6 @@ export function getWorkingWindowsForDate(date: string): readonly WorkingWindow[]
   return WORKING_HOURS[weekday] ?? [];
 }
 
-/** Inclusive: today (Bogota) through today + BOOKING_HORIZON_DAYS. */
 export function isDateWithinBookingHorizon(
   date: string,
   now: Date = new Date(),
@@ -143,10 +138,6 @@ function toMinutes(hour: number, minute: number): number {
   return hour * 60 + minute;
 }
 
-/**
- * True when [startAt, endAt) fits inside a working window for the
- * Bogota calendar day of startAt. Supports 23:30–00:00 weekend slots.
- */
 export function isWithinWorkingHours(startAt: Date, endAt: Date): boolean {
   if (endAt.getTime() - startAt.getTime() !== MEETING_DURATION_MINUTES * 60_000) {
     return false;
@@ -182,7 +173,6 @@ export function isWithinWorkingHours(startAt: Date, endAt: Date): boolean {
   return false;
 }
 
-/** Format instant with Bogota offset for API responses. */
 export function formatBogotaOffsetIso(date: Date): string {
   const parts = getBogotaParts(date);
   const offset = BOOKING_UTC_OFFSET_HOURS;
@@ -191,10 +181,6 @@ export function formatBogotaOffsetIso(date: Date): string {
   return `${String(parts.year).padStart(4, "0")}-${String(parts.month).padStart(2, "0")}-${String(parts.day).padStart(2, "0")}T${String(parts.hour).padStart(2, "0")}:${String(parts.minute).padStart(2, "0")}:${String(parts.second).padStart(2, "0")}${sign}${String(abs).padStart(2, "0")}:00`;
 }
 
-/**
- * Rebuild the canonical UTC instant from Bogota wall-clock parts.
- * Prevents client/string parsing drift from storing the wrong absolute time.
- */
 export function normalizeBogotaSlotStart(date: Date): Date {
   const parts = getBogotaParts(date);
   return bogotaWallTimeToUtc(
@@ -206,7 +192,6 @@ export function normalizeBogotaSlotStart(date: Date): Date {
   );
 }
 
-/** Human-readable range for emails / owner notifications. */
 export function formatBogotaRangeLabel(startAt: Date, endAt: Date): string {
   const dateLabel = new Intl.DateTimeFormat("en-US", {
     timeZone: BOOKING_TIMEZONE,

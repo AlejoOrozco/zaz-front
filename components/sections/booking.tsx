@@ -30,9 +30,14 @@ import {
 } from "@/components/sections/booking-time-picker";
 import { FadeSwap } from "@/components/motion/fade-swap";
 import {
+  BOOKING_WIZARD_STEPS,
   BookingWizard,
   type BookingWizardStep,
 } from "@/components/sections/booking-wizard";
+import {
+  stepDirection,
+  type StepMotion,
+} from "@/components/sections/step-direction";
 import { useSite, type Locale } from "@/components/shell/site-provider";
 import { useInView } from "@/lib/dom/use-in-view";
 import { RECAPTCHA_ACTIONS } from "@/lib/recaptcha/config";
@@ -45,7 +50,7 @@ import { fieldMessagesByLocale } from "@/lib/validation/field-messages";
 const copy = {
   en: {
     headline: "Pick a time that works.",
-    sub: `30-minute intro`,
+    sub: `${MEETING_DURATION_MINUTES}-minute intro`,
     weekdays: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] as const,
     rateLimited:
       "Too many booking attempts were made in a short period. Please wait a few minutes and try again.",
@@ -55,9 +60,6 @@ const copy = {
       "We couldn't verify this request. Please try again in a few minutes.",
     slotTaken:
       "That time was just taken. Please choose another available time.",
-    name: "Name",
-    email: "Email",
-    phone: "Phone",
     submit: "Request meeting",
     submitting: "Sending",
     sent: "Sent",
@@ -71,7 +73,7 @@ const copy = {
   },
   es: {
     headline: "Elige un horario.",
-    sub: `Intro de 30 minutos`,
+    sub: `Intro de ${MEETING_DURATION_MINUTES} minutos`,
     weekdays: ["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"] as const,
     rateLimited:
       "Se hicieron demasiados intentos en poco tiempo. Espera unos minutos e inténtalo de nuevo.",
@@ -81,9 +83,6 @@ const copy = {
       "No pudimos verificar la solicitud. Inténtalo de nuevo en unos minutos.",
     slotTaken:
       "Ese horario acaba de ocuparse. Elige otro disponible.",
-    name: "Nombre",
-    email: "Correo",
-    phone: "Teléfono",
     submit: "Solicitar reunión",
     submitting: "Enviando",
     sent: "Enviado",
@@ -130,7 +129,6 @@ function daysInMonth(year: number, month: number): number {
   return new Date(Date.UTC(year, month, 0, 12, 0, 0)).getUTCDate();
 }
 
-/** Monday = 0 … Sunday = 6 */
 function mondayIndex(year: number, month: number, day: number): number {
   const js = new Date(Date.UTC(year, month - 1, day, 12, 0, 0)).getUTCDay();
   return js === 0 ? 6 : js - 1;
@@ -201,6 +199,17 @@ function buildMonthGrid(
 
 const AVAILABILITY_LOAD_MARGIN = "800px 0px";
 
+function availabilityView(
+  enabled: boolean,
+  date: string,
+  loadedDate: string | null,
+  status: AvailabilityLoadStatus,
+  slots: readonly AvailabilitySlot[],
+): { status: AvailabilityLoadStatus; slots: readonly AvailabilitySlot[] } {
+  if (loadedDate === date) return { status, slots };
+  return { status: enabled ? "loading" : "idle", slots: [] };
+}
+
 export function Booking(): JSX.Element {
   const { locale } = useSite();
   const t = copy[locale];
@@ -223,6 +232,7 @@ export function Booking(): JSX.Element {
   const [viewMonth, setViewMonth] = useState(todayParts.month);
   const [date, setDate] = useState(today);
   const [slots, setSlots] = useState<AvailabilitySlot[]>([]);
+  const [loadedDate, setLoadedDate] = useState<string | null>(null);
   const [availabilityStatus, setAvailabilityStatus] =
     useState<AvailabilityLoadStatus>("idle");
   const [time, setTime] = useState("09:00");
@@ -230,6 +240,7 @@ export function Booking(): JSX.Element {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [wizardStep, setWizardStep] = useState<BookingWizardStep>("name");
+  const [direction, setDirection] = useState<StepMotion>("forward");
   const [fieldErrors, setFieldErrors] = useState<
     Partial<Record<PersonFieldKey, string>>
   >({});
@@ -237,12 +248,24 @@ export function Booking(): JSX.Element {
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const revealAfterDate = useRef(false);
   const deliveredMessage = useRef<string | null>(null);
   const successTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
+
+  const visible = availabilityView(
+    shouldLoadAvailability,
+    date,
+    loadedDate,
+    availabilityStatus,
+    slots,
+  );
+
+  function moveToWizardStep(next: BookingWizardStep): void {
+    setDirection(stepDirection(BOOKING_WIZARD_STEPS, wizardStep, next));
+    setWizardStep(next);
+  }
 
   function changeAnswer(field: PersonFieldKey, value: string): void {
     if (field === "name") setName(value);
@@ -281,29 +304,26 @@ export function Booking(): JSX.Element {
     if (!shouldLoadAvailability) return;
 
     let cancelled = false;
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-
-    setAvailabilityStatus("loading");
-    setSlots([]);
-    setError(null);
-
-    debounceRef.current = setTimeout(() => {
-      fetchAvailability(date)
+    const requestedDate = date;
+    const timer = window.setTimeout(() => {
+      fetchAvailability(requestedDate)
         .then((result) => {
           if (cancelled) return;
           setSlots(result.slots);
-          const first = firstOpenClock(result.slots, date);
+          const first = firstOpenClock(result.slots, requestedDate);
           if (first) setTime(first);
           if (revealAfterDate.current) {
             revealAfterDate.current = false;
             if (first) setDetailsOpen(true);
           }
+          setLoadedDate(requestedDate);
           setAvailabilityStatus("ready");
         })
         .catch((err: unknown) => {
           if (cancelled) return;
           revealAfterDate.current = false;
           setSlots([]);
+          setLoadedDate(requestedDate);
           if (err instanceof ApiRequestError && err.status === 429) {
             setAvailabilityStatus("limited");
             return;
@@ -314,7 +334,7 @@ export function Booking(): JSX.Element {
 
     return () => {
       cancelled = true;
-      if (debounceRef.current) clearTimeout(debounceRef.current);
+      window.clearTimeout(timer);
     };
   }, [date, shouldLoadAvailability]);
 
@@ -324,12 +344,12 @@ export function Booking(): JSX.Element {
   }
 
   const selectedSlot =
-    availabilityStatus === "ready" ? findSlotAt(slots, time) : null;
+    visible.status === "ready" ? findSlotAt(visible.slots, time) : null;
 
   function selectDate(next: string): void {
     setError(null);
     if (next === date) {
-      if (findSlotAt(slots, time)) setDetailsOpen(true);
+      if (findSlotAt(visible.slots, time)) setDetailsOpen(true);
       return;
     }
     revealAfterDate.current = true;
@@ -339,7 +359,7 @@ export function Booking(): JSX.Element {
   function selectTime(next: string): void {
     setTime(next);
     setError(null);
-    if (findSlotAt(slots, next)) setDetailsOpen(true);
+    if (findSlotAt(visible.slots, next)) setDetailsOpen(true);
   }
 
   function shiftMonth(delta: number): void {
@@ -366,7 +386,7 @@ export function Booking(): JSX.Element {
     setFieldErrors(nextFieldErrors);
     const invalid = firstPersonError(nextFieldErrors);
     if (invalid) {
-      setWizardStep(invalid);
+      moveToWizardStep(invalid);
       setError(null);
       throw new Error("Details are incomplete.");
     }
@@ -391,7 +411,7 @@ export function Booking(): JSX.Element {
         recaptchaToken,
         privacyConsent: true,
       });
-      const remaining = slots.map((slot) =>
+      const remaining = visible.slots.map((slot) =>
         slot.startAt === bookedStart ? { ...slot, available: false } : slot,
       );
       setSlots(remaining);
@@ -445,7 +465,7 @@ export function Booking(): JSX.Element {
       if (Object.keys(fromApi).length > 0) {
         setFieldErrors(fromApi);
         const invalid = firstPersonError(fromApi);
-        if (invalid) setWizardStep(invalid);
+        if (invalid) moveToWizardStep(invalid);
         setError(null);
         return;
       }
@@ -467,7 +487,7 @@ export function Booking(): JSX.Element {
       setEmail("");
       setPhone("");
       setFieldErrors({});
-      setWizardStep("name");
+      moveToWizardStep("name");
       setSubmitting(false);
     }, 1100);
   }
@@ -487,7 +507,7 @@ export function Booking(): JSX.Element {
           {t.headline}
         </h2>
         <p className="mt-4 max-w-xl text-base text-ink-2">
-          {t.sub.replace("30", String(MEETING_DURATION_MINUTES))}
+          {t.sub}
         </p>
 
         <FadeSwap
@@ -539,18 +559,18 @@ export function Booking(): JSX.Element {
                     return <div key={`empty-${index}`} className="h-10" />;
                   }
 
-                  const dayNum = parseDateParts(cell.date).day;
-                  const selected = cell.date === date;
-                  const isToday = cell.date === today;
+                  const dayDate = cell.date;
+                  const dayNum = parseDateParts(dayDate).day;
+                  const selected = dayDate === date;
+                  const isToday = dayDate === today;
 
                   return (
                     <button
-                      key={cell.date}
+                      key={dayDate}
                       type="button"
                       disabled={!cell.bookable}
                       onClick={() => {
-                        if (!cell.date) return;
-                        selectDate(cell.date);
+                        selectDate(dayDate);
                       }}
                       className={`relative mx-auto flex h-10 w-10 items-center justify-center rounded-full text-sm transition-colors ${
                         !cell.bookable
@@ -574,8 +594,8 @@ export function Booking(): JSX.Element {
               <BookingTimePicker
                 day={date}
                 dayLabel={formatSelectedDay(date, locale)}
-                slots={slots}
-                status={availabilityStatus}
+                slots={visible.slots}
+                status={visible.status}
                 time={time}
                 onTimeChange={selectTime}
               />
@@ -589,7 +609,8 @@ export function Booking(): JSX.Element {
               <div className="booking-details-inner">
                 <BookingWizard
                   step={wizardStep}
-                  onStepChange={setWizardStep}
+                  direction={direction}
+                  onStepChange={moveToWizardStep}
                   values={{ name, email, phone }}
                   onChange={changeAnswer}
                   fieldErrors={fieldErrors}

@@ -19,10 +19,6 @@ type ReserveMeetingResult =
   | { ok: true; meeting: MeetingRecord }
   | { ok: false; code: "SLOT_UNAVAILABLE" | "DATABASE_ERROR" };
 
-/**
- * Active occupancy for availability:
- * CONFIRMED always; PENDING only while expires_at > now.
- */
 export async function getOccupiedIntervalsForDate(
   date: string,
 ): Promise<OccupiedInterval[]> {

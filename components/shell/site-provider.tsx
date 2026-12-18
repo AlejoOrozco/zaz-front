@@ -12,7 +12,7 @@ import {
 } from "react";
 
 export type Locale = "en" | "es";
-export type Theme = "light" | "dark";
+type Theme = "light" | "dark";
 
 interface SiteContextValue {
   locale: Locale;

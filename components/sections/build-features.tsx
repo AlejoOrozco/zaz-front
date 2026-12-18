@@ -12,7 +12,7 @@ import { useInView } from "@/lib/dom/use-in-view";
 import { cn } from "@/lib/utils";
 import { BuildPreview, type BuildFeatureId } from "./build-preview";
 
-export interface BuildFeature {
+interface BuildFeature {
   id: BuildFeatureId;
   phrase: string;
   label: string;

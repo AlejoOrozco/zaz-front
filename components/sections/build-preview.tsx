@@ -23,7 +23,6 @@ function nextFeatureId(activeId: BuildFeatureId): BuildFeatureId {
   return FEATURE_ORDER[nextIndex] ?? activeId;
 }
 
-/** The visible frame, the one fading in, and the next frame so the swap is already decoded. */
 function mountedPreviewIds(
   shownId: BuildFeatureId,
   activeId: BuildFeatureId,

@@ -18,6 +18,11 @@ import {
   type ContactAnswers,
   type ContactWizardStep,
 } from "@/components/sections/contact-wizard";
+import { CONTACT_WIZARD_STEPS } from "@/components/sections/contact-wizard-copy";
+import {
+  stepDirection,
+  type StepMotion,
+} from "@/components/sections/step-direction";
 
 const copy = {
   en: {
@@ -42,6 +47,7 @@ export function Contact(): JSX.Element {
   const { getRecaptchaToken } = useRecaptchaToken();
 
   const [step, setStep] = useState<ContactWizardStep>("name");
+  const [direction, setDirection] = useState<StepMotion>("forward");
   const [answers, setAnswers] = useState<ContactAnswers>({
     name: "",
     email: "",
@@ -59,6 +65,11 @@ export function Contact(): JSX.Element {
   );
 
   useEffect(() => () => clearTimeout(successTimer.current), []);
+
+  function moveToStep(next: ContactWizardStep): void {
+    setDirection(stepDirection(CONTACT_WIZARD_STEPS, step, next));
+    setStep(next);
+  }
 
   function changeAnswer(field: ContactFieldKey, value: string): void {
     const next = sanitizeContactField(field, value);
@@ -79,7 +90,7 @@ export function Contact(): JSX.Element {
       setFieldErrors(nextFieldErrors);
       const firstInvalid = FIELD_ORDER.find((key) => nextFieldErrors[key]);
       if (firstInvalid) {
-        setStep(firstInvalid);
+        moveToStep(firstInvalid);
         throw new Error("Contact details are incomplete.");
       }
 
@@ -98,7 +109,7 @@ export function Contact(): JSX.Element {
       setSubmitting(false);
       routeSubmitError(err, {
         setFieldErrors,
-        setStep,
+        setStep: moveToStep,
       });
       throw err;
     }
@@ -110,7 +121,7 @@ export function Contact(): JSX.Element {
       setSuccessMessage(deliveredMessage.current ?? t.success);
       setAnswers({ name: "", email: "", phone: "", message: "" });
       setFieldErrors({});
-      setStep("name");
+      moveToStep("name");
       setSubmitting(false);
     }, 1100);
   }
@@ -129,7 +140,8 @@ export function Contact(): JSX.Element {
             primary={
               <ContactWizard
                 step={step}
-                onStepChange={setStep}
+                direction={direction}
+                onStepChange={moveToStep}
                 values={answers}
                 onChange={changeAnswer}
                 fieldErrors={fieldErrors}
