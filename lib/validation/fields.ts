@@ -1,8 +1,15 @@
 import { z } from "zod";
 import { FIELD_LIMITS } from "@/lib/booking/config";
 
+export { FIELD_LIMITS };
+
 /** Letters (any language), optional spaces / hyphen / apostrophe between parts. */
 const NAME_PATTERN = /^[\p{L}]+(?:[\s'-][\p{L}]+)*$/u;
+
+/** Characters that cannot appear in a name while the user is typing. */
+const NAME_DISALLOWED = /[^\p{L}\s'-]/gu;
+
+const EMAIL_WHITESPACE = /\s/g;
 
 /** Digits only (country code without +; user types numbers). */
 const PHONE_PATTERN = /^\d+$/;
@@ -128,4 +135,36 @@ export function validateContactFields(
 /** Digits-only filter for phone inputs. */
 export function digitsOnly(value: string): string {
   return value.replace(/\D/g, "").slice(0, FIELD_LIMITS.phone);
+}
+
+/** Keep letters, spaces, hyphens, and apostrophes; cap length. */
+export function sanitizeNameInput(value: string): string {
+  return value.replace(NAME_DISALLOWED, "").slice(0, FIELD_LIMITS.name);
+}
+
+/** Drop whitespace and cap length while the user types an email. */
+export function sanitizeEmailInput(value: string): string {
+  return value.replace(EMAIL_WHITESPACE, "").slice(0, FIELD_LIMITS.email);
+}
+
+/** Cap message length while the user types. */
+export function sanitizeMessageInput(value: string): string {
+  return value.slice(0, FIELD_LIMITS.message);
+}
+
+export function sanitizePersonField(
+  field: PersonFieldKey,
+  value: string,
+): string {
+  if (field === "name") return sanitizeNameInput(value);
+  if (field === "email") return sanitizeEmailInput(value);
+  return digitsOnly(value);
+}
+
+export function sanitizeContactField(
+  field: ContactFieldKey,
+  value: string,
+): string {
+  if (field === "message") return sanitizeMessageInput(value);
+  return sanitizePersonField(field, value);
 }

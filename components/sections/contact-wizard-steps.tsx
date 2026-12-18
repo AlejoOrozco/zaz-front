@@ -2,6 +2,7 @@
 
 import type { JSX, RefObject } from "react";
 import { FoldSend } from "@/components/ui/fold-send";
+import { FIELD_LIMITS } from "@/lib/validation/fields";
 import { cn } from "@/lib/utils";
 import type {
   ContactWizardCopy,
@@ -96,6 +97,7 @@ function AnswerField({
         }}
         value={value}
         rows={3}
+        maxLength={FIELD_LIMITS.message}
         aria-invalid={invalid}
         aria-describedby={describedBy}
         onChange={(event) => onChange(event.target.value)}
@@ -110,6 +112,7 @@ function AnswerField({
       }}
       type={prompt.type}
       value={value}
+      maxLength={FIELD_LIMITS[step]}
       autoComplete={prompt.autoComplete}
       inputMode={prompt.inputMode}
       aria-invalid={invalid}

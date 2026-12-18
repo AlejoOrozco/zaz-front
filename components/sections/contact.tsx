@@ -8,7 +8,7 @@ import { ContactSphere } from "@/components/ui/contact-sphere";
 import { useSite } from "@/components/shell/site-provider";
 import { RECAPTCHA_ACTIONS } from "@/lib/recaptcha/config";
 import {
-  digitsOnly,
+  sanitizeContactField,
   validateContactFields,
   type ContactFieldKey,
 } from "@/lib/validation/fields";
@@ -61,7 +61,7 @@ export function Contact(): JSX.Element {
   useEffect(() => () => clearTimeout(successTimer.current), []);
 
   function changeAnswer(field: ContactFieldKey, value: string): void {
-    const next = field === "phone" ? digitsOnly(value) : value;
+    const next = sanitizeContactField(field, value);
     setAnswers((current) => ({ ...current, [field]: next }));
     setFieldErrors((current) => {
       if (!current[field]) return current;

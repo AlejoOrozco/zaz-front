@@ -18,7 +18,8 @@ import {
 } from "@/components/sections/contact-wizard-copy";
 import { cn } from "@/lib/utils";
 import {
-  digitsOnly,
+  FIELD_LIMITS,
+  sanitizePersonField,
   validatePersonFields,
   type PersonFieldKey,
 } from "@/lib/validation/fields";
@@ -142,8 +143,7 @@ export function BookingWizard({
             shared={shared}
             onChange={(value) => {
               setStepError(null);
-              const next = step === "phone" ? digitsOnly(value) : value;
-              onChange(step, next);
+              onChange(step, sanitizePersonField(step, value));
             }}
           />
         )}
@@ -261,6 +261,7 @@ function QuestionStep({
         ref={fieldRef}
         type={prompt.type}
         value={value}
+        maxLength={FIELD_LIMITS[step]}
         autoComplete={prompt.autoComplete}
         inputMode={prompt.inputMode}
         aria-invalid={invalid}
