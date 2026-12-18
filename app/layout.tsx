@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import type { JSX } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SiteProvider } from "@/components/shell/site-provider";
-import { MotionProvider } from "@/components/motion/motion-provider";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -36,9 +35,7 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-transparent font-sans text-ink">
-        <SiteProvider>
-          <MotionProvider>{children}</MotionProvider>
-        </SiteProvider>
+        <SiteProvider>{children}</SiteProvider>
       </body>
     </html>
   );

@@ -5,7 +5,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type FormEvent,
   type JSX,
 } from "react";
 import {
@@ -18,7 +17,6 @@ import {
   createMeeting,
   fetchAvailability,
 } from "@/lib/api/client";
-import { RecaptchaNotice } from "@/components/recaptcha/recaptcha-notice";
 import { useRecaptchaToken } from "@/components/recaptcha/use-recaptcha-token";
 import type { AvailabilitySlot } from "@/lib/booking/availability";
 import {
@@ -31,13 +29,14 @@ import {
   type AvailabilityLoadStatus,
 } from "@/components/sections/booking-time-picker";
 import { FadeSwap } from "@/components/motion/fade-swap";
-import { PrivacyConsent } from "@/components/legal/privacy-consent";
+import {
+  BookingWizard,
+  type BookingWizardStep,
+} from "@/components/sections/booking-wizard";
 import { useSite, type Locale } from "@/components/shell/site-provider";
 import { useInView } from "@/lib/dom/use-in-view";
 import { RECAPTCHA_ACTIONS } from "@/lib/recaptcha/config";
-import { cn } from "@/lib/utils";
 import {
-  digitsOnly,
   validatePersonFields,
   type PersonFieldKey,
 } from "@/lib/validation/fields";
@@ -54,20 +53,18 @@ const copy = {
       "We couldn't verify this request. Reload the page and try again.",
     recaptchaRejected:
       "We couldn't verify this request. Please try again in a few minutes.",
-    privacyRequired:
-      "Accept the personal data policy to continue.",
     slotTaken:
       "That time was just taken. Please choose another available time.",
     name: "Name",
     email: "Email",
     phone: "Phone",
     submit: "Request meeting",
-    submitting: "Sending…",
+    submitting: "Sending",
+    sent: "Sent",
+    retry: "Try again",
     success:
       "Your meeting request was received. We'll contact you shortly to confirm the time.",
     back: "Book another time",
-    formTitle: "Your details",
-    selected: "Selected",
     prevMonth: "Previous month",
     nextMonth: "Next month",
     fields: fieldMessagesByLocale.en,
@@ -82,20 +79,18 @@ const copy = {
       "No pudimos verificar la solicitud. Recarga la página e inténtalo de nuevo.",
     recaptchaRejected:
       "No pudimos verificar la solicitud. Inténtalo de nuevo en unos minutos.",
-    privacyRequired:
-      "Acepta la política de tratamiento de datos personales para continuar.",
     slotTaken:
       "Ese horario acaba de ocuparse. Elige otro disponible.",
     name: "Nombre",
     email: "Correo",
     phone: "Teléfono",
     submit: "Solicitar reunión",
-    submitting: "Enviando…",
+    submitting: "Enviando",
+    sent: "Enviado",
+    retry: "Intentar de nuevo",
     success:
       "Recibimos tu solicitud. Te contactaremos pronto para confirmar el horario.",
     back: "Agendar otro horario",
-    formTitle: "Tus datos",
-    selected: "Seleccionado",
     prevMonth: "Mes anterior",
     nextMonth: "Mes siguiente",
     fields: fieldMessagesByLocale.es,
@@ -234,15 +229,27 @@ export function Booking(): JSX.Element {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [privacyAccepted, setPrivacyAccepted] = useState(false);
-  const [privacyError, setPrivacyError] = useState<string | null>(null);
+  const [wizardStep, setWizardStep] = useState<BookingWizardStep>("name");
   const [fieldErrors, setFieldErrors] = useState<
     Partial<Record<PersonFieldKey, string>>
   >({});
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const revealAfterDate = useRef(false);
+  const deliveredMessage = useRef<string | null>(null);
+  const successTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
+
+  function changeAnswer(field: PersonFieldKey, value: string): void {
+    if (field === "name") setName(value);
+    else if (field === "email") setEmail(value);
+    else setPhone(value);
+    clearFieldError(field);
+  }
 
   function clearFieldError(field: PersonFieldKey): void {
     setFieldErrors((current) => {
@@ -268,6 +275,8 @@ export function Booking(): JSX.Element {
     viewYear < maxParts.year ||
     (viewYear === maxParts.year && viewMonth < maxParts.month);
 
+  useEffect(() => () => clearTimeout(successTimer.current), []);
+
   useEffect(() => {
     if (!shouldLoadAvailability) return;
 
@@ -285,10 +294,15 @@ export function Booking(): JSX.Element {
           setSlots(result.slots);
           const first = firstOpenClock(result.slots, date);
           if (first) setTime(first);
+          if (revealAfterDate.current) {
+            revealAfterDate.current = false;
+            if (first) setDetailsOpen(true);
+          }
           setAvailabilityStatus("ready");
         })
         .catch((err: unknown) => {
           if (cancelled) return;
+          revealAfterDate.current = false;
           setSlots([]);
           if (err instanceof ApiRequestError && err.status === 429) {
             setAvailabilityStatus("limited");
@@ -312,6 +326,22 @@ export function Booking(): JSX.Element {
   const selectedSlot =
     availabilityStatus === "ready" ? findSlotAt(slots, time) : null;
 
+  function selectDate(next: string): void {
+    setError(null);
+    if (next === date) {
+      if (findSlotAt(slots, time)) setDetailsOpen(true);
+      return;
+    }
+    revealAfterDate.current = true;
+    setDate(next);
+  }
+
+  function selectTime(next: string): void {
+    setTime(next);
+    setError(null);
+    if (findSlotAt(slots, next)) setDetailsOpen(true);
+  }
+
   function shiftMonth(delta: number): void {
     let month = viewMonth + delta;
     let year = viewYear;
@@ -326,104 +356,120 @@ export function Booking(): JSX.Element {
     setViewMonth(month);
   }
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
-    event.preventDefault();
-    if (!selectedSlot || submitting) return;
+  async function requestMeeting(): Promise<void> {
+    if (!selectedSlot || submitting) throw new Error("Already sending.");
 
     const nextFieldErrors = validatePersonFields(
       { name, email, phone },
       t.fields,
     );
-    const nextPrivacyError = privacyAccepted ? null : t.privacyRequired;
     setFieldErrors(nextFieldErrors);
-    setPrivacyError(nextPrivacyError);
-    if (Object.keys(nextFieldErrors).length > 0 || nextPrivacyError) {
+    const invalid = firstPersonError(nextFieldErrors);
+    if (invalid) {
+      setWizardStep(invalid);
       setError(null);
-      return;
+      throw new Error("Details are incomplete.");
     }
 
     setSubmitting(true);
     setError(null);
 
-    try {
-      const recaptchaToken = await getRecaptchaToken(RECAPTCHA_ACTIONS.meeting);
-      if (!recaptchaToken) {
-        setError(t.recaptchaUnavailable);
-        return;
-      }
+    const recaptchaToken = await getRecaptchaToken(RECAPTCHA_ACTIONS.meeting);
+    if (!recaptchaToken) {
+      setSubmitting(false);
+      setError(t.recaptchaUnavailable);
+      throw new Error("Verification is unavailable.");
+    }
 
+    const bookedStart = selectedSlot.startAt;
+    try {
       const result = await createMeeting({
         name: name.trim(),
         email: email.trim(),
         phone: phone.trim(),
-        startAt: selectedSlot.startAt,
+        startAt: bookedStart,
         recaptchaToken,
         privacyConsent: true,
       });
-      const bookedStart = selectedSlot.startAt;
       const remaining = slots.map((slot) =>
         slot.startAt === bookedStart ? { ...slot, available: false } : slot,
       );
       setSlots(remaining);
       const next = recommendOpenHour(remaining, date, time);
       if (next) setTime(next.hm);
-      setSuccessMessage(result.message || t.success);
-      setName("");
-      setEmail("");
-      setPhone("");
-      setPrivacyAccepted(false);
-      setPrivacyError(null);
-      setFieldErrors({});
+      deliveredMessage.current = result.message || t.success;
       try {
         await refreshSlots();
       } catch {
         /* keep optimistic unavailable state */
       }
     } catch (err: unknown) {
-      if (err instanceof ApiRequestError) {
-        if (err.status === 409) {
-          setError(t.slotTaken);
-          const takenAt = selectedSlot.startAt;
-          setSlots((current) =>
-            current.map((slot) =>
-              slot.startAt === takenAt ? { ...slot, available: false } : slot,
-            ),
-          );
-          try {
-            await refreshSlots();
-          } catch {
-            /* keep the optimistic unavailable state */
-          }
-        } else if (err.status === 429) {
-          setError(t.rateLimited);
-        } else if (err.status === 403) {
-          setError(t.recaptchaRejected);
-        } else if (err.status === 400 && err.body.details) {
-          const fromApi: Partial<Record<PersonFieldKey, string>> = {};
-          for (const key of ["name", "email", "phone"] as const) {
-            const messages = err.body.details[key];
-            if (messages?.[0]) fromApi[key] = messages[0];
-          }
-          if (Object.keys(fromApi).length > 0) {
-            setFieldErrors(fromApi);
-            setError(null);
-          } else if (err.body.details.privacyConsent) {
-            setPrivacyError(t.privacyRequired);
-            setError(null);
-          } else if (err.body.details.recaptchaToken) {
-            setError(t.recaptchaUnavailable);
-          } else {
-            setError(err.body.message);
-          }
-        } else {
-          setError(err.body.message);
-        }
-      } else {
-        setError("Unable to book that meeting. Please try again.");
-      }
-    } finally {
       setSubmitting(false);
+      await reportBookingFailure(err, bookedStart);
+      throw err;
     }
+  }
+
+  async function reportBookingFailure(
+    err: unknown,
+    bookedStart: string,
+  ): Promise<void> {
+    if (!(err instanceof ApiRequestError)) {
+      setError("Unable to book that meeting. Please try again.");
+      return;
+    }
+    if (err.status === 409) {
+      setError(t.slotTaken);
+      setSlots((current) =>
+        current.map((slot) =>
+          slot.startAt === bookedStart ? { ...slot, available: false } : slot,
+        ),
+      );
+      try {
+        await refreshSlots();
+      } catch {
+        /* keep the optimistic unavailable state */
+      }
+      return;
+    }
+    if (err.status === 429) {
+      setError(t.rateLimited);
+      return;
+    }
+    if (err.status === 403) {
+      setError(t.recaptchaRejected);
+      return;
+    }
+    if (err.status === 400 && err.body.details) {
+      const fromApi = personErrorsFromDetails(err.body.details);
+      if (Object.keys(fromApi).length > 0) {
+        setFieldErrors(fromApi);
+        const invalid = firstPersonError(fromApi);
+        if (invalid) setWizardStep(invalid);
+        setError(null);
+        return;
+      }
+      if (err.body.details.recaptchaToken) {
+        setError(t.recaptchaUnavailable);
+        return;
+      }
+      setError(err.body.message);
+      return;
+    }
+    setError(err.body.message);
+  }
+
+  function revealSuccess(): void {
+    clearTimeout(successTimer.current);
+    successTimer.current = setTimeout(() => {
+      setSuccessMessage(deliveredMessage.current ?? t.success);
+      setName("");
+      setEmail("");
+      setPhone("");
+      setFieldErrors({});
+      setWizardStep("name");
+      setSubmitting(false);
+    }, 1100);
   }
 
   return (
@@ -448,8 +494,11 @@ export function Booking(): JSX.Element {
           className="mt-10"
           showSecondary={Boolean(successMessage)}
           primary={
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-14">
-            <div>
+          <div
+            className="booking-schedule"
+            data-open={detailsOpen ? "true" : "false"}
+          >
+            <div className="min-w-0">
               <div className="mb-5 flex items-center justify-between gap-3">
                 <h3 className="font-sans text-lg font-medium tracking-tight text-ink capitalize">
                   {formatMonthTitle(viewYear, viewMonth, locale)}
@@ -501,8 +550,7 @@ export function Booking(): JSX.Element {
                       disabled={!cell.bookable}
                       onClick={() => {
                         if (!cell.date) return;
-                        setDate(cell.date);
-                        setError(null);
+                        selectDate(cell.date);
                       }}
                       className={`relative mx-auto flex h-10 w-10 items-center justify-center rounded-full text-sm transition-colors ${
                         !cell.bookable
@@ -522,103 +570,44 @@ export function Booking(): JSX.Element {
               </div>
             </div>
 
-            <div className="min-w-0">
+            <div className="mt-12 min-w-0 lg:mt-0">
               <BookingTimePicker
                 day={date}
                 dayLabel={formatSelectedDay(date, locale)}
                 slots={slots}
                 status={availabilityStatus}
                 time={time}
-                onTimeChange={(next) => {
-                  setTime(next);
-                  setError(null);
-                }}
+                onTimeChange={selectTime}
               />
+            </div>
 
-              {selectedSlot ? (
-                <form
-                  className="mt-8 space-y-4 border-t border-line pt-8"
-                  noValidate
-                  onSubmit={onSubmit}
-                >
-                    <h3 className="font-sans text-lg font-medium tracking-tight text-ink">
-                      {t.formTitle}
-                    </h3>
-                    <p className="text-sm text-ink-2">
-                      {t.selected}: {formatSelectedDay(date, locale)} {" "}
-                      {formatSlotLabel(selectedSlot.startAt, locale)}
-                    </p>
-                    <Field
-                      label={t.name}
-                      value={name}
-                      error={fieldErrors.name}
-                      errorId="booking-name-error"
-                      autoComplete="name"
-                      onChange={(value) => {
-                        setName(value);
-                        clearFieldError("name");
-                      }}
-                    />
-                    <Field
-                      label={t.email}
-                      value={email}
-                      error={fieldErrors.email}
-                      errorId="booking-email-error"
-                      type="email"
-                      autoComplete="email"
-                      inputMode="email"
-                      onChange={(value) => {
-                        setEmail(value);
-                        clearFieldError("email");
-                      }}
-                    />
-                    <Field
-                      label={t.phone}
-                      value={phone}
-                      error={fieldErrors.phone}
-                      errorId="booking-phone-error"
-                      type="tel"
-                      autoComplete="tel"
-                      inputMode="numeric"
-                      onChange={(value) => {
-                        setPhone(digitsOnly(value));
-                        clearFieldError("phone");
-                      }}
-                    />
-
-                    {error ? (
-                      <p className="text-sm leading-relaxed text-ink" role="alert">
-                        {error}
-                      </p>
-                    ) : null}
-
-                    <PrivacyConsent
-                      inputId="booking-privacy-consent"
-                      errorId="booking-privacy-error"
-                      checked={privacyAccepted}
-                      error={privacyError ?? undefined}
-                      onCheckedChange={(value) => {
-                        setPrivacyAccepted(value);
-                        if (value) setPrivacyError(null);
-                      }}
-                    />
-
-                    <button
-                      type="submit"
-                      disabled={submitting || !privacyAccepted}
-                      className="mt-2 inline-flex h-11 w-full items-center justify-center rounded-full bg-ink px-6 text-sm font-medium text-paper transition-opacity active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto sm:min-w-[12rem]"
-                    >
-                      {submitting ? t.submitting : t.submit}
-                    </button>
-                    <RecaptchaNotice className="text-ink-3" />
-                  </form>
-              ) : null}
-
-              {!selectedSlot && error ? (
-                <p className="mt-4 max-w-md text-sm leading-relaxed text-ink" role="alert">
-                  {error}
-                </p>
-              ) : null}
+            <div
+              className="booking-details"
+              inert={!detailsOpen}
+              aria-hidden={!detailsOpen}
+            >
+              <div className="booking-details-inner">
+                <BookingWizard
+                  step={wizardStep}
+                  onStepChange={setWizardStep}
+                  values={{ name, email, phone }}
+                  onChange={changeAnswer}
+                  fieldErrors={fieldErrors}
+                  slotLabel={
+                    selectedSlot
+                      ? `${formatSelectedDay(date, locale)} ${formatSlotLabel(selectedSlot.startAt, locale)}`
+                      : null
+                  }
+                  submitError={error}
+                  submitting={submitting}
+                  sendLabel={t.submit}
+                  pendingLabel={t.submitting}
+                  successLabel={t.sent}
+                  retryLabel={t.retry}
+                  onSubmit={requestMeeting}
+                  onSendSuccess={revealSuccess}
+                />
+              </div>
             </div>
           </div>
           }
@@ -644,57 +633,22 @@ export function Booking(): JSX.Element {
   );
 }
 
-function Field({
-  label,
-  value,
-  onChange,
-  error,
-  type = "text",
-  autoComplete,
-  inputMode,
-  errorId,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  error?: string;
-  type?: string;
-  autoComplete?: string;
-  inputMode?: "email" | "numeric" | "text";
-  errorId: string;
-}): JSX.Element {
-  const invalid = Boolean(error);
+function firstPersonError(
+  errors: Partial<Record<PersonFieldKey, string>>,
+): PersonFieldKey | null {
+  for (const key of ["name", "email", "phone"] as const) {
+    if (errors[key]) return key;
+  }
+  return null;
+}
 
-  return (
-    <label className="block max-w-md">
-      <span
-        className={cn(
-          "text-[0.7rem] uppercase tracking-[0.12em]",
-          invalid ? "text-invert-bg" : "text-ink-3",
-        )}
-      >
-        {label}
-      </span>
-      <input
-        type={type}
-        value={value}
-        autoComplete={autoComplete}
-        inputMode={inputMode}
-        aria-invalid={invalid}
-        aria-describedby={invalid ? errorId : undefined}
-        onChange={(event) => onChange(event.target.value)}
-        className={cn(
-          "mt-2 w-full rounded-xl border px-4 py-3 text-sm outline-none transition-colors",
-          invalid
-            ? "border-invert-bg bg-invert-bg text-invert-fg focus:border-invert-bg"
-            : "border-line bg-transparent text-ink focus:border-ink/40",
-        )}
-      />
-      {error ? (
-        <p id={errorId} className="mt-1.5 text-sm text-invert-bg" role="alert">
-          {error}
-        </p>
-      ) : null}
-    </label>
-  );
+function personErrorsFromDetails(
+  details: Record<string, string[]>,
+): Partial<Record<PersonFieldKey, string>> {
+  const fromApi: Partial<Record<PersonFieldKey, string>> = {};
+  for (const key of ["name", "email", "phone"] as const) {
+    const message = details[key]?.[0];
+    if (message) fromApi[key] = message;
+  }
+  return fromApi;
 }

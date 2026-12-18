@@ -36,9 +36,6 @@ interface ContactWizardProps {
   values: ContactAnswers;
   onChange: (field: ContactFieldKey, value: string) => void;
   fieldErrors: Partial<Record<ContactFieldKey, string>>;
-  privacyAccepted: boolean;
-  privacyError: string | null;
-  onPrivacyChange: (accepted: boolean) => void;
   submitting: boolean;
   onSubmit: () => Promise<void>;
   onSendSuccess: () => void;
@@ -109,9 +106,6 @@ export function ContactWizard(props: ContactWizardProps): JSX.Element {
             values={props.values}
             copy={copy}
             onEdit={props.onStepChange}
-            privacyAccepted={props.privacyAccepted}
-            privacyError={props.privacyError}
-            onPrivacyChange={props.onPrivacyChange}
           />
         ) : (
           <QuestionStepView
@@ -133,7 +127,6 @@ export function ContactWizard(props: ContactWizardProps): JSX.Element {
         <WizardActions
           step={props.step}
           submitting={props.submitting}
-          privacyAccepted={props.privacyAccepted}
           messageEmpty={props.values.message.trim().length === 0}
           copy={copy}
           sendBackground={sendBackground}

@@ -160,7 +160,6 @@ function StepHint({
 export function WizardActions({
   step,
   submitting,
-  privacyAccepted,
   messageEmpty,
   copy,
   sendBackground,
@@ -172,7 +171,6 @@ export function WizardActions({
 }: {
   step: ContactWizardStep;
   submitting: boolean;
-  privacyAccepted: boolean;
   messageEmpty: boolean;
   copy: ContactWizardCopy;
   sendBackground: string;
@@ -207,7 +205,6 @@ export function WizardActions({
           background={sendBackground}
           color={sendColor}
           width={sendWidth}
-          disabled={!privacyAccepted}
         />
       ) : (
         <div className="flex items-center gap-3">

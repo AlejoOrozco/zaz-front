@@ -7,9 +7,10 @@ import { useSite } from "@/components/shell/site-provider";
 export function PageBackground(): JSX.Element {
   const { theme } = useSite();
 
+  // Size for the largest viewport so toolbar movement never regenerates the stars.
   return (
     <div
-      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-paper"
+      className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh overflow-hidden bg-paper"
       aria-hidden="true"
     >
       {theme === "dark" ? <StarsBackground /> : null}

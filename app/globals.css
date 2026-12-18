@@ -168,3 +168,70 @@ body {
     opacity: 1;
   }
 }
+
+/* Symmetric ease-in-out: columns rest, accelerate, then settle. */
+.booking-schedule {
+  display: grid;
+  align-items: start;
+}
+
+.booking-details {
+  display: grid;
+  grid-template-rows: 0fr;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+  transition:
+    grid-template-rows 680ms cubic-bezier(0.45, 0, 0.55, 1),
+    opacity 380ms cubic-bezier(0.23, 1, 0.32, 1) 340ms,
+    transform 380ms cubic-bezier(0.23, 1, 0.32, 1) 340ms,
+    overflow 0s linear 680ms;
+}
+
+.booking-details-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.booking-schedule[data-open="true"] .booking-details {
+  grid-template-rows: 1fr;
+  overflow: visible;
+  opacity: 1;
+  transform: none;
+}
+
+.booking-schedule[data-open="true"] .booking-details-inner {
+  overflow: visible;
+  transition: overflow 0s linear 680ms;
+}
+
+@media (max-width: 63.99rem) {
+  .booking-details-inner {
+    padding-top: 3rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .booking-schedule {
+    column-gap: 2rem;
+    grid-template-columns: 1fr 1fr 0fr;
+    transition: grid-template-columns 680ms cubic-bezier(0.45, 0, 0.55, 1);
+  }
+
+  .booking-schedule[data-open="true"] {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .booking-schedule {
+    transition: none;
+  }
+
+  .booking-details {
+    transform: none;
+    transition: opacity 160ms ease;
+  }
+}
