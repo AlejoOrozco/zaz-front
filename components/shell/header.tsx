@@ -13,14 +13,14 @@ import {
 const copy = {
   en: {
     build: "What I build",
-    why: "Why zaz",
-    offer: "What I offer",
+    why: "How I work",
+    offer: "What it includes",
     book: "Book a call",
   },
   es: {
     build: "Qué construyo",
-    why: "Por qué zaz",
-    offer: "Lo que ofrezco",
+    why: "Cómo trabajo",
+    offer: "Qué incluye",
     book: "Agenda una llamada",
   },
 } as const;

@@ -22,37 +22,60 @@ interface BogotaDateParts {
   weekday: number;
 }
 
-export function formatBogotaDate(date: Date): string {
-  const parts = getBogotaParts(date);
+const BOGOTA_PARTS_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  timeZone: BOOKING_TIMEZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hour12: false,
+  weekday: "short",
+});
+
+const BOGOTA_DATE_LABEL_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  timeZone: BOOKING_TIMEZONE,
+  weekday: "long",
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+});
+
+const BOGOTA_TIME_LABEL_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  timeZone: BOOKING_TIMEZONE,
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+});
+
+const WEEKDAY_INDEX: Record<string, number> = {
+  Sun: 0,
+  Mon: 1,
+  Tue: 2,
+  Wed: 3,
+  Thu: 4,
+  Fri: 5,
+  Sat: 6,
+};
+
+function formatBogotaDateParts(
+  parts: Pick<BogotaDateParts, "year" | "month" | "day">,
+): string {
   return `${String(parts.year).padStart(4, "0")}-${String(parts.month).padStart(2, "0")}-${String(parts.day).padStart(2, "0")}`;
 }
 
+export function formatBogotaDate(date: Date): string {
+  return formatBogotaDateParts(getBogotaParts(date));
+}
+
 function getBogotaParts(date: Date): BogotaDateParts {
-  const formatter = new Intl.DateTimeFormat("en-US", {
-    timeZone: BOOKING_TIMEZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: false,
-    weekday: "short",
-  });
-
   const bags = Object.fromEntries(
-    formatter.formatToParts(date).map((part) => [part.type, part.value]),
+    BOGOTA_PARTS_FORMATTER.formatToParts(date).map((part) => [
+      part.type,
+      part.value,
+    ]),
   );
-
-  const weekdayMap: Record<string, number> = {
-    Sun: 0,
-    Mon: 1,
-    Tue: 2,
-    Wed: 3,
-    Thu: 4,
-    Fri: 5,
-    Sat: 6,
-  };
 
   // Some engines emit "24" for midnight; normalize to 0.
   const rawHour = Number(bags.hour);
@@ -65,7 +88,7 @@ function getBogotaParts(date: Date): BogotaDateParts {
     hour,
     minute: Number(bags.minute),
     second: Number(bags.second),
-    weekday: weekdayMap[bags.weekday ?? ""] ?? 0,
+    weekday: WEEKDAY_INDEX[bags.weekday ?? ""] ?? 0,
   };
 }
 
@@ -103,7 +126,7 @@ export function addMinutes(date: Date, minutes: number): Date {
   return new Date(date.getTime() + minutes * 60_000);
 }
 
-function addBogotaCalendarDays(date: string, days: number): string {
+export function addBogotaCalendarDays(date: string, days: number): string {
   const { year, month, day } = parseBogotaDateString(date);
   const utc = bogotaWallTimeToUtc(year, month, day, 12, 0);
   return formatBogotaDate(addMinutes(utc, days * 24 * 60));
@@ -144,7 +167,7 @@ export function isWithinWorkingHours(startAt: Date, endAt: Date): boolean {
   }
 
   const start = getBogotaParts(startAt);
-  const date = formatBogotaDate(startAt);
+  const date = formatBogotaDateParts(start);
   const windows = getWorkingWindowsForDate(date);
   const startMinutes = toMinutes(start.hour, start.minute);
 
@@ -154,9 +177,12 @@ export function isWithinWorkingHours(startAt: Date, endAt: Date): boolean {
 
     if (window.endHour === 24) {
       // Overnight window ending at midnight: allow last slot 23:30–00:00.
-      if (startMinutes >= windowStart && startMinutes + MEETING_DURATION_MINUTES <= 24 * 60) {
-        const expectedEnd = addMinutes(startAt, MEETING_DURATION_MINUTES);
-        if (expectedEnd.getTime() === endAt.getTime()) return true;
+      // Duration is already enforced above, so the end instant is implied.
+      if (
+        startMinutes >= windowStart &&
+        startMinutes + MEETING_DURATION_MINUTES <= 24 * 60
+      ) {
+        return true;
       }
       continue;
     }
@@ -164,13 +190,25 @@ export function isWithinWorkingHours(startAt: Date, endAt: Date): boolean {
     if (
       startMinutes >= windowStart &&
       startMinutes + MEETING_DURATION_MINUTES <= windowEnd &&
-      formatBogotaDate(addMinutes(endAt, -1)) === date
+      isSameBogotaDate(start, addMinutes(endAt, -1))
     ) {
       return true;
     }
   }
 
   return false;
+}
+
+function isSameBogotaDate(
+  start: Pick<BogotaDateParts, "year" | "month" | "day">,
+  instant: Date,
+): boolean {
+  const parts = getBogotaParts(instant);
+  return (
+    parts.year === start.year &&
+    parts.month === start.month &&
+    parts.day === start.day
+  );
 }
 
 export function formatBogotaOffsetIso(date: Date): string {
@@ -193,20 +231,6 @@ export function normalizeBogotaSlotStart(date: Date): Date {
 }
 
 export function formatBogotaRangeLabel(startAt: Date, endAt: Date): string {
-  const dateLabel = new Intl.DateTimeFormat("en-US", {
-    timeZone: BOOKING_TIMEZONE,
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  }).format(startAt);
-
-  const timeFormat = new Intl.DateTimeFormat("en-US", {
-    timeZone: BOOKING_TIMEZONE,
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
-  });
-
-  return `${dateLabel}, ${timeFormat.format(startAt)} – ${timeFormat.format(endAt)} (${BOOKING_TIMEZONE})`;
+  const dateLabel = BOGOTA_DATE_LABEL_FORMATTER.format(startAt);
+  return `${dateLabel}, ${BOGOTA_TIME_LABEL_FORMATTER.format(startAt)} – ${BOGOTA_TIME_LABEL_FORMATTER.format(endAt)} (${BOOKING_TIMEZONE})`;
 }

@@ -20,6 +20,11 @@ import {
 import { useRecaptchaToken } from "@/components/recaptcha/use-recaptcha-token";
 import type { AvailabilitySlot } from "@/lib/booking/availability";
 import {
+  addBogotaCalendarDays,
+  formatBogotaDate,
+  parseBogotaDateString,
+} from "@/lib/booking/time";
+import {
   findSlotAt,
   firstOpenClock,
   recommendOpenHour,
@@ -49,7 +54,7 @@ import { fieldMessagesByLocale } from "@/lib/validation/field-messages";
 
 const copy = {
   en: {
-    headline: "Pick a time that works.",
+    headline: "Book a call.",
     sub: `${MEETING_DURATION_MINUTES}-minute intro`,
     weekdays: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] as const,
     rateLimited:
@@ -72,7 +77,7 @@ const copy = {
     fields: fieldMessagesByLocale.en,
   },
   es: {
-    headline: "Elige un horario.",
+    headline: "Agenda una llamada.",
     sub: `Intro de ${MEETING_DURATION_MINUTES} minutos`,
     weekdays: ["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"] as const,
     rateLimited:
@@ -95,31 +100,6 @@ const copy = {
     fields: fieldMessagesByLocale.es,
   },
 } as const;
-
-function formatBogotaToday(): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: BOOKING_TIMEZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
-}
-
-function addDays(date: string, days: number): string {
-  const [y, m, d] = date.split("-").map(Number);
-  const utc = new Date(Date.UTC(y, m - 1, d + days, 17, 0, 0));
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: BOOKING_TIMEZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(utc);
-}
-
-function parseDateParts(date: string): { year: number; month: number; day: number } {
-  const [year, month, day] = date.split("-").map(Number);
-  return { year, month, day };
-}
 
 function toDateString(year: number, month: number, day: number): string {
   return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
@@ -144,7 +124,7 @@ function formatSlotLabel(iso: string, locale: Locale): string {
 }
 
 function formatSelectedDay(date: string, locale: Locale): string {
-  const { year, month, day } = parseDateParts(date);
+  const { year, month, day } = parseBogotaDateString(date);
   const utc = new Date(Date.UTC(year, month - 1, day, 17, 0, 0));
   return new Intl.DateTimeFormat(locale === "es" ? "es-CO" : "en-US", {
     timeZone: BOOKING_TIMEZONE,
@@ -221,12 +201,12 @@ export function Booking(): JSX.Element {
     true,
   );
 
-  const today = useMemo(() => formatBogotaToday(), []);
+  const today = useMemo(() => formatBogotaDate(new Date()), []);
   const maxDate = useMemo(
-    () => addDays(today, BOOKING_HORIZON_DAYS),
+    () => addBogotaCalendarDays(today, BOOKING_HORIZON_DAYS),
     [today],
   );
-  const todayParts = parseDateParts(today);
+  const todayParts = parseBogotaDateString(today);
 
   const [viewYear, setViewYear] = useState(todayParts.year);
   const [viewMonth, setViewMonth] = useState(todayParts.month);
@@ -293,7 +273,7 @@ export function Booking(): JSX.Element {
     todayParts.month,
     1,
   );
-  const maxParts = parseDateParts(maxDate);
+  const maxParts = parseBogotaDateString(maxDate);
   const canGoNext =
     viewYear < maxParts.year ||
     (viewYear === maxParts.year && viewMonth < maxParts.month);
@@ -520,9 +500,9 @@ export function Booking(): JSX.Element {
           >
             <div className="min-w-0">
               <div className="mb-5 flex items-center justify-between gap-3">
-                <h3 className="font-sans text-lg font-medium tracking-tight text-ink capitalize">
+                <p className="font-sans text-lg font-medium tracking-tight text-ink capitalize">
                   {formatMonthTitle(viewYear, viewMonth, locale)}
-                </h3>
+                </p>
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
@@ -560,7 +540,7 @@ export function Booking(): JSX.Element {
                   }
 
                   const dayDate = cell.date;
-                  const dayNum = parseDateParts(dayDate).day;
+                  const dayNum = parseBogotaDateString(dayDate).day;
                   const selected = dayDate === date;
                   const isToday = dayDate === today;
 

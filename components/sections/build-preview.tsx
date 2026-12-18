@@ -73,7 +73,13 @@ function usePreviewCrossfade(
   return maskRef;
 }
 
-export function BuildPreview({ activeId }: { activeId: BuildFeatureId }): JSX.Element {
+export function BuildPreview({
+  activeId,
+  alt,
+}: {
+  activeId: BuildFeatureId;
+  alt: string;
+}): JSX.Element {
   const [shownId, setShownId] = useState(activeId);
   const [loadedIds, setLoadedIds] = useState<ReadonlySet<string>>(() => new Set());
   const maskRef = usePreviewCrossfade(
@@ -94,7 +100,7 @@ export function BuildPreview({ activeId }: { activeId: BuildFeatureId }): JSX.El
             key={id}
             data-build-preview={id}
             src={BUILD_PREVIEW_IMAGES[id]}
-            alt=""
+            alt={id === activeId ? alt : ""}
             fill
             sizes={BUILD_PREVIEW_SIZES}
             quality={OPTIMIZED_IMAGE_QUALITY}

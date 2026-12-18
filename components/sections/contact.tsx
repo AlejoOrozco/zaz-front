@@ -26,13 +26,15 @@ import {
 
 const copy = {
   en: {
-    success: "Thanks, your message was received. We'll get back to you soon.",
+    heading: "Write to me.",
+    success: "Thanks, your message was received. I'll reply soon.",
     another: "Send another message",
     sphereLabel: "contact.",
     fields: fieldMessagesByLocale.en,
   },
   es: {
-    success: "Gracias, recibimos tu mensaje. Te responderemos pronto.",
+    heading: "Escríbeme.",
+    success: "Gracias, recibimos tu mensaje. Te respondo pronto.",
     another: "Enviar otro mensaje",
     sphereLabel: "contacto",
     fields: fieldMessagesByLocale.es,
@@ -130,10 +132,16 @@ export function Contact(): JSX.Element {
     <section
       id="contact"
       className="relative flex min-h-svh scroll-mt-24 items-center overflow-hidden bg-invert-bg py-[clamp(3rem,6vh,5rem)] text-invert-fg"
-      aria-labelledby="contact-heading"
+      aria-labelledby="contact-section-heading"
     >
       <div className="relative mx-auto grid w-full max-w-[1200px] items-center gap-8 px-6 md:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:gap-6">
         <div className="relative z-10 min-w-0">
+          <h2
+            id="contact-section-heading"
+            className="mb-6 max-w-xl font-sans text-[clamp(1.75rem,4vw,2.6rem)] font-semibold leading-[1.08] tracking-tight"
+          >
+            {t.heading}
+          </h2>
           <FadeSwap
             className="max-w-xl"
             showSecondary={Boolean(successMessage)}

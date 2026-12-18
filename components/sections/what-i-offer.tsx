@@ -12,46 +12,46 @@ const VIEWPORT_PERCENT_PER_STEP = 70;
 
 const copy = {
   en: {
-    headline: "What I offer you.",
+    headline: "What the work includes.",
     progressLabel: "Offer progress",
     items: [
       {
-        title: "Personalized advice and design",
-        body: "I sit with your idea, shape it with you, and design something that fits how you actually work.",
+        title: "The scope follows your budget",
+        body: "You say what you can invest. I shape a clear plan that fits that amount, before anything is built.",
       },
       {
         title: "Don't like it? Your money back",
         body: "If it isn't what we agreed, you don't pay. The risk is on me, not you.",
       },
       {
-        title: "Ongoing maintenance",
-        body: "After launch I stay with it: updates, fixes, and the small things that keep it running.",
+        title: "More than a simple page",
+        body: "Hosting, security, SEO, and performance are included. The base uses professional cloud services such as Supabase, so the infrastructure is serious without a large-agency bill.",
       },
       {
-        title: "Infrastructure, handled",
-        body: "You just use the software. I take care of SEO, architecture, hosting, security, and performance.",
+        title: "Maintenance after launch",
+        body: "After launch I stay with it: updates, fixes, and the small things that keep it running.",
       },
     ],
   },
   es: {
-    headline: "Lo que te ofrezco.",
+    headline: "Qué incluye el trabajo.",
     progressLabel: "Progreso de la oferta",
     items: [
       {
-        title: "Asesoría y diseño personalizado",
-        body: "Me siento con tu idea, la damos forma juntos y diseño algo que encaje con cómo trabajas de verdad.",
+        title: "El alcance sigue tu presupuesto",
+        body: "Me dices cuánto puedes invertir. Yo armo un plan claro que cabe en ese monto, antes de construir.",
       },
       {
-        title: "¿No te gusta? Te devuelvo el dinero",
+        title: "¿No es lo acordado? Te devuelvo el dinero",
         body: "Si no es lo acordado, no pagas. El riesgo es mío, no tuyo.",
       },
       {
-        title: "Mantenimiento continuo",
-        body: "Después del lanzamiento sigo ahí: actualizaciones, ajustes y lo pequeño que lo mantiene andando.",
+        title: "No es solo una página",
+        body: "Hosting, seguridad, SEO y rendimiento van incluidos. La base usa servicios profesionales en la nube, como Supabase: infraestructura seria, sin la factura de una agencia grande.",
       },
       {
-        title: "Infraestructura, a mi cargo",
-        body: "Tú solo usas el software. Yo me encargo del SEO, la arquitectura, el hosting, la seguridad y el rendimiento.",
+        title: "Mantenimiento después del lanzamiento",
+        body: "Después del lanzamiento sigo ahí: actualizaciones, ajustes y lo pequeño que lo mantiene andando.",
       },
     ],
   },
@@ -188,7 +188,6 @@ export function WhatIOffer(): JSX.Element {
                   key={item.title}
                   data-offer-step
                   className="absolute inset-0 flex flex-col justify-center"
-                  aria-hidden={index === 0 ? undefined : true}
                 >
                   <span
                     className="font-sans text-5xl font-semibold tracking-tight text-ink/15 md:text-6xl"

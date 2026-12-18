@@ -46,7 +46,7 @@ function subscribe(onStoreChange: () => void): () => void {
 }
 
 function getLocaleSnapshot(): Locale {
-  return window.localStorage.getItem(LOCALE_KEY) === "es" ? "es" : "en";
+  return window.localStorage.getItem(LOCALE_KEY) === "en" ? "en" : "es";
 }
 
 function getThemeSnapshot(): Theme {
@@ -54,7 +54,7 @@ function getThemeSnapshot(): Theme {
 }
 
 function getServerLocale(): Locale {
-  return "en";
+  return "es";
 }
 
 function getServerTheme(): Theme {
@@ -79,7 +79,7 @@ export function SiteProvider({
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    document.documentElement.lang = locale;
+    document.documentElement.lang = locale === "es" ? "es-CO" : "en";
   }, [theme, locale]);
 
   const setLocale = useCallback((next: Locale) => {
