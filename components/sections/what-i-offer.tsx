@@ -7,6 +7,9 @@ import {
   prefersReducedMotion,
 } from "@/components/motion/gsap-setup";
 
+// ScrollTrigger resolves percentages against stable 100vh, even in landscape.
+const VIEWPORT_PERCENT_PER_STEP = 70;
+
 const copy = {
   en: {
     headline: "What I offer you.",
@@ -97,8 +100,8 @@ export function WhatIOffer(): JSX.Element {
         scrollTrigger: {
           trigger: section,
           start: "top top",
-          end: () => `+=${window.innerHeight * stepCount * 0.7}`,
-          pin: pin,
+          end: `+=${stepCount * VIEWPORT_PERCENT_PER_STEP}%`,
+          pin,
           scrub: 0.25,
           anticipatePin: 1,
           onUpdate: (self) => {

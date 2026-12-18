@@ -22,15 +22,12 @@ import {
 const copy = {
   en: {
     success: "Thanks, your message was received. We'll get back to you soon.",
-    privacyRequired: "Accept the personal data policy to continue.",
     another: "Send another message",
     sphereLabel: "contact.",
     fields: fieldMessagesByLocale.en,
   },
   es: {
     success: "Gracias, recibimos tu mensaje. Te responderemos pronto.",
-    privacyRequired:
-      "Acepta la política de tratamiento de datos personales para continuar.",
     another: "Enviar otro mensaje",
     sphereLabel: "contacto",
     fields: fieldMessagesByLocale.es,
@@ -51,8 +48,6 @@ export function Contact(): JSX.Element {
     phone: "",
     message: "",
   });
-  const [privacyAccepted, setPrivacyAccepted] = useState(false);
-  const [privacyError, setPrivacyError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<
     Partial<Record<ContactFieldKey, string>>
   >({});
@@ -81,15 +76,12 @@ export function Contact(): JSX.Element {
     setSubmitting(true);
     try {
       const nextFieldErrors = validateContactFields(answers, t.fields);
-      const nextPrivacyError = privacyAccepted ? null : t.privacyRequired;
       setFieldErrors(nextFieldErrors);
-      setPrivacyError(nextPrivacyError);
       const firstInvalid = FIELD_ORDER.find((key) => nextFieldErrors[key]);
       if (firstInvalid) {
         setStep(firstInvalid);
         throw new Error("Contact details are incomplete.");
       }
-      if (nextPrivacyError) throw new Error("Privacy consent is required.");
 
       const recaptchaToken = await getRecaptchaToken(RECAPTCHA_ACTIONS.contact);
       if (!recaptchaToken) throw new Error("Verification is unavailable.");
@@ -104,9 +96,8 @@ export function Contact(): JSX.Element {
       deliveredMessage.current = t.success;
     } catch (err: unknown) {
       setSubmitting(false);
-      routeSubmitError(err, t, {
+      routeSubmitError(err, {
         setFieldErrors,
-        setPrivacyError,
         setStep,
       });
       throw err;
@@ -118,8 +109,6 @@ export function Contact(): JSX.Element {
     successTimer.current = setTimeout(() => {
       setSuccessMessage(deliveredMessage.current ?? t.success);
       setAnswers({ name: "", email: "", phone: "", message: "" });
-      setPrivacyAccepted(false);
-      setPrivacyError(null);
       setFieldErrors({});
       setStep("name");
       setSubmitting(false);
@@ -144,12 +133,6 @@ export function Contact(): JSX.Element {
                 values={answers}
                 onChange={changeAnswer}
                 fieldErrors={fieldErrors}
-                privacyAccepted={privacyAccepted}
-                privacyError={privacyError}
-                onPrivacyChange={(value) => {
-                  setPrivacyAccepted(value);
-                  if (value) setPrivacyError(null);
-                }}
                 submitting={submitting}
                 onSubmit={sendMessage}
                 onSendSuccess={revealSuccess}
@@ -198,24 +181,20 @@ function Success({
 
 function routeSubmitError(
   err: unknown,
-  t: (typeof copy)["en"] | (typeof copy)["es"],
   actions: {
     setFieldErrors: (value: Partial<Record<ContactFieldKey, string>>) => void;
-    setPrivacyError: (value: string | null) => void;
     setStep: (step: ContactWizardStep) => void;
   },
 ): void {
   if (!(err instanceof ApiRequestError)) return;
   if (err.status !== 400 || !err.body.details) return;
-  applyValidationDetails(err.body.details, t, actions);
+  applyValidationDetails(err.body.details, actions);
 }
 
 function applyValidationDetails(
   details: Record<string, string[]>,
-  t: (typeof copy)["en"] | (typeof copy)["es"],
   actions: {
     setFieldErrors: (value: Partial<Record<ContactFieldKey, string>>) => void;
-    setPrivacyError: (value: string | null) => void;
     setStep: (step: ContactWizardStep) => void;
   },
 ): void {
@@ -225,13 +204,7 @@ function applyValidationDetails(
     if (messages?.[0]) fromApi[key] = messages[0];
   }
   const firstInvalid = FIELD_ORDER.find((key) => fromApi[key]);
-  if (firstInvalid) {
-    actions.setFieldErrors(fromApi);
-    actions.setStep(firstInvalid);
-    return;
-  }
-  if (details.privacyConsent) {
-    actions.setPrivacyError(t.privacyRequired);
-    actions.setStep("review");
-  }
+  if (!firstInvalid) return;
+  actions.setFieldErrors(fromApi);
+  actions.setStep(firstInvalid);
 }

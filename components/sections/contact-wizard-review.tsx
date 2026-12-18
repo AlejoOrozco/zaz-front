@@ -1,7 +1,7 @@
 "use client";
 
 import type { JSX, RefObject } from "react";
-import { PrivacyConsent } from "@/components/legal/privacy-consent";
+import { PrivacyNotice } from "@/components/legal/privacy-notice";
 import { cn } from "@/lib/utils";
 import type {
   ContactAnswers,
@@ -14,17 +14,11 @@ export function ReviewStepView({
   values,
   copy,
   onEdit,
-  privacyAccepted,
-  privacyError,
-  onPrivacyChange,
 }: {
   headingRef: RefObject<HTMLHeadingElement | null>;
   values: ContactAnswers;
   copy: ContactWizardCopy;
   onEdit: (step: QuestionStep) => void;
-  privacyAccepted: boolean;
-  privacyError: string | null;
-  onPrivacyChange: (accepted: boolean) => void;
 }): JSX.Element {
   return (
     <div>
@@ -38,16 +32,7 @@ export function ReviewStepView({
       </h2>
       <p className="mt-2 text-sm text-invert-fg/55">{copy.reviewSub}</p>
       <ReviewList values={values} copy={copy} onEdit={onEdit} />
-      <div className="mt-5">
-        <PrivacyConsent
-          inputId="contact-privacy-consent"
-          errorId="contact-privacy-error"
-          tone="invert"
-          checked={privacyAccepted}
-          error={privacyError ?? undefined}
-          onCheckedChange={onPrivacyChange}
-        />
-      </div>
+      <PrivacyNotice tone="invert" className="mt-5" />
     </div>
   );
 }
