@@ -3,10 +3,8 @@
 import { useEffect, useRef, type JSX } from "react";
 import { BookCallButton } from "@/components/ui/book-call-button";
 import { useSite } from "@/components/shell/site-provider";
-import {
-  ensureGsap,
-  prefersReducedMotion,
-} from "@/components/motion/gsap-setup";
+import { loadGsap } from "@/components/motion/gsap-setup";
+import { prefersReducedMotion } from "@/components/motion/prefers-reduced-motion";
 
 const copy = {
   en: {
@@ -72,7 +70,6 @@ export function WhyZaz(): JSX.Element {
     const track = trackRef.current;
     if (!section || !list || !track) return;
 
-    const gsap = ensureGsap();
     const reduced = prefersReducedMotion();
 
     const layoutTrack = (): void => {
@@ -102,7 +99,12 @@ export function WhyZaz(): JSX.Element {
     const resizeObserver = new ResizeObserver(layoutTrack);
     resizeObserver.observe(list);
 
-    const ctx = gsap.context(() => {
+    let cancelled = false;
+    let revert: (() => void) | undefined;
+
+    void loadGsap().then((gsap) => {
+      if (cancelled) return;
+      const ctx = gsap.context(() => {
       const headerBits = section.querySelectorAll("[data-why-header]");
       const progress = section.querySelector("[data-why-progress]");
       const steps = section.querySelectorAll("[data-why-step]");
@@ -223,12 +225,14 @@ export function WhyZaz(): JSX.Element {
         scrollTrigger: { trigger: closing, start: "top 88%", once: true },
       });
     }, section);
-
-    requestAnimationFrame(layoutTrack);
+      revert = () => ctx.revert();
+      requestAnimationFrame(layoutTrack);
+    });
 
     return () => {
+      cancelled = true;
       resizeObserver.disconnect();
-      ctx.revert();
+      revert?.();
     };
   }, [locale]);
 
@@ -294,7 +298,7 @@ export function WhyZaz(): JSX.Element {
                     {number}
                   </span>
 
-                  <div className="min-w-0 rounded-[14px] border border-line bg-paper p-6 transition-all hover:-translate-y-0.5 hover:border-ink/25 hover:shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
+                  <div className="min-w-0 rounded-[14px] border border-line bg-paper p-6 transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-ink/25 hover:shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
                     <h3 className="text-lg font-semibold tracking-tight text-ink md:text-xl">
                       {step.title}
                     </h3>

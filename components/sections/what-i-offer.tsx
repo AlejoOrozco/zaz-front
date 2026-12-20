@@ -1,11 +1,9 @@
 "use client";
 
-import { useEffect, useRef, type JSX } from "react";
+import { useRef, type JSX } from "react";
 import { useSite } from "@/components/shell/site-provider";
-import {
-  ensureGsap,
-  prefersReducedMotion,
-} from "@/components/motion/gsap-setup";
+import { prefersReducedMotion } from "@/components/motion/prefers-reduced-motion";
+import { useGsapEffect } from "@/components/motion/use-gsap-effect";
 
 // ScrollTrigger resolves percentages against stable 100vh, even in landscape.
 const VIEWPORT_PERCENT_PER_STEP = 70;
@@ -64,12 +62,11 @@ export function WhatIOffer(): JSX.Element {
   const pinRef = useRef<HTMLDivElement>(null);
   const counterRef = useRef<HTMLSpanElement>(null);
 
-  useEffect(() => {
+  useGsapEffect((gsap) => {
     const section = sectionRef.current;
     const pin = pinRef.current;
     if (!section || !pin) return;
 
-    const gsap = ensureGsap();
     const reduced = prefersReducedMotion();
     const steps = Array.from(
       section.querySelectorAll<HTMLElement>("[data-offer-step]"),
@@ -190,7 +187,7 @@ export function WhatIOffer(): JSX.Element {
                   className="absolute inset-0 flex flex-col justify-center"
                 >
                   <span
-                    className="font-sans text-5xl font-semibold tracking-tight text-ink/15 md:text-6xl"
+                    className="font-sans text-5xl font-semibold tracking-tight text-ink/40 md:text-6xl"
                     aria-hidden="true"
                   >
                     {number}
@@ -225,7 +222,7 @@ export function WhatIOffer(): JSX.Element {
               aria-hidden="true"
             >
               <span ref={counterRef}>01</span>
-              <span className="mx-1 text-ink-3/50">/</span>
+              <span className="mx-1 text-ink-3">/</span>
               <span>{total}</span>
             </p>
           </div>

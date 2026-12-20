@@ -1,13 +1,9 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type JSX,
-} from "react";
+import { useEffect, useRef, type JSX } from "react";
+import { afterIdle } from "@/lib/dom/after-idle";
 import { bindOffscreenPlayback } from "@/lib/dom/offscreen-playback";
+import { prefersReducedMotion } from "@/components/motion/prefers-reduced-motion";
 import { cn } from "@/lib/utils";
 
 interface Star {
@@ -27,126 +23,143 @@ interface StarsBackgroundProps {
   className?: string;
 }
 
+const MAX_STARS = 90;
+const TWINKLE_FRAME_MS = 1000 / 20;
+
+function generateStars(
+  width: number,
+  height: number,
+  options: Required<
+    Pick<
+      StarsBackgroundProps,
+      | "starDensity"
+      | "allStarsTwinkle"
+      | "twinkleProbability"
+      | "minTwinkleSpeed"
+      | "maxTwinkleSpeed"
+    >
+  >,
+): Star[] {
+  const count = Math.min(MAX_STARS, Math.floor(width * height * options.starDensity));
+  return Array.from({ length: count }, () => {
+    const shouldTwinkle =
+      options.allStarsTwinkle || Math.random() < options.twinkleProbability;
+    return {
+      x: Math.random() * width,
+      y: Math.random() * height,
+      radius: Math.random() * 0.05 + 0.5,
+      opacity: Math.random() * 0.5 + 0.5,
+      twinkleSpeed: shouldTwinkle
+        ? options.minTwinkleSpeed +
+          Math.random() * (options.maxTwinkleSpeed - options.minTwinkleSpeed)
+        : null,
+    };
+  });
+}
+
+function paintStars(
+  context: CanvasRenderingContext2D,
+  canvas: HTMLCanvasElement,
+  stars: readonly Star[],
+  animate: boolean,
+): void {
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  const now = Date.now() * 0.001;
+
+  for (const star of stars) {
+    let opacity = star.opacity;
+    if (animate && star.twinkleSpeed !== null) {
+      opacity = 0.5 + Math.abs(Math.sin(now / star.twinkleSpeed) * 0.5);
+    }
+    context.beginPath();
+    context.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+    context.fillStyle = `rgba(255, 255, 255, ${opacity})`;
+    context.fill();
+  }
+}
+
 export function StarsBackground({
-  starDensity = 0.00015,
+  starDensity = 0.00012,
   allStarsTwinkle = true,
   twinkleProbability = 0.7,
   minTwinkleSpeed = 0.5,
   maxTwinkleSpeed = 1,
   className,
 }: StarsBackgroundProps): JSX.Element {
-  const [stars, setStars] = useState<Star[]>([]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const generateStars = useCallback(
-    (width: number, height: number): Star[] => {
-      const area = width * height;
-      const numStars = Math.floor(area * starDensity);
-      return Array.from({ length: numStars }, () => {
-        const shouldTwinkle =
-          allStarsTwinkle || Math.random() < twinkleProbability;
-        return {
-          x: Math.random() * width,
-          y: Math.random() * height,
-          radius: Math.random() * 0.05 + 0.5,
-          opacity: Math.random() * 0.5 + 0.5,
-          twinkleSpeed: shouldTwinkle
-            ? minTwinkleSpeed +
-              Math.random() * (maxTwinkleSpeed - minTwinkleSpeed)
-            : null,
-        };
-      });
-    },
-    [
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const context = canvas.getContext("2d");
+    if (!context) return;
+
+    const options = {
       starDensity,
       allStarsTwinkle,
       twinkleProbability,
       minTwinkleSpeed,
       maxTwinkleSpeed,
-    ],
-  );
+    };
+    const reduced = prefersReducedMotion();
+    const allowTwinkle = !reduced && window.innerWidth >= 768;
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+    let stars: Star[] = [];
+    let playing = false;
+    let animationFrameId = 0;
+    let lastFrameAt = 0;
+    let isActive = true;
 
-    const updateStars = (): void => {
-      const { width, height } = canvas.getBoundingClientRect();
+    const resize = (): void => {
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
       if (width === 0 || height === 0) return;
       canvas.width = width;
       canvas.height = height;
-      setStars(generateStars(width, height));
+      stars = generateStars(width, height, options);
+      paintStars(context, canvas, stars, false);
     };
 
-    updateStars();
-
-    const resizeObserver = new ResizeObserver(updateStars);
-    resizeObserver.observe(canvas);
-
-    return () => {
-      resizeObserver.disconnect();
-    };
-  }, [generateStars]);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const reduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-
-    let animationFrameId = 0;
-
-    const paint = (animate: boolean): void => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const now = Date.now() * 0.001;
-
-      for (const star of stars) {
-        let opacity = star.opacity;
-        if (animate && star.twinkleSpeed !== null) {
-          opacity =
-            0.5 + Math.abs(Math.sin(now / star.twinkleSpeed) * 0.5);
-        }
-
-        ctx.beginPath();
-        ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${opacity})`;
-        ctx.fill();
-      }
-    };
-
-    if (reduced) {
-      paint(false);
-      return;
-    }
-
-    let playing = false;
-
-    const render = (): void => {
-      if (!playing) return;
-      paint(true);
+    const render = (now: number): void => {
+      if (!playing || !isActive) return;
       animationFrameId = requestAnimationFrame(render);
+      if (now - lastFrameAt < TWINKLE_FRAME_MS) return;
+      lastFrameAt = now;
+      paintStars(context, canvas, stars, true);
     };
 
     const setPlaying = (shouldPlay: boolean): void => {
-      if (shouldPlay === playing) return;
+      if (!allowTwinkle || shouldPlay === playing) return;
       playing = shouldPlay;
       cancelAnimationFrame(animationFrameId);
       if (shouldPlay) animationFrameId = requestAnimationFrame(render);
     };
 
-    const releasePlayback = bindOffscreenPlayback(canvas, setPlaying);
+    resize();
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(canvas);
+
+    let releasePlayback = (): void => undefined;
+    const cancelIdle = afterIdle(() => {
+      if (!isActive || !allowTwinkle) return;
+      releasePlayback = bindOffscreenPlayback(canvas, setPlaying);
+    });
 
     return () => {
+      isActive = false;
       playing = false;
+      cancelIdle();
       cancelAnimationFrame(animationFrameId);
+      resizeObserver.disconnect();
       releasePlayback();
     };
-  }, [stars]);
+  }, [
+    allStarsTwinkle,
+    maxTwinkleSpeed,
+    minTwinkleSpeed,
+    starDensity,
+    twinkleProbability,
+  ]);
 
   return (
     <canvas

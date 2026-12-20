@@ -1,11 +1,9 @@
 "use client";
 
-import { useEffect, useRef, type JSX } from "react";
+import { useRef, type JSX } from "react";
 import { useSite } from "@/components/shell/site-provider";
-import {
-  ensureGsap,
-  prefersReducedMotion,
-} from "@/components/motion/gsap-setup";
+import { prefersReducedMotion } from "@/components/motion/prefers-reduced-motion";
+import { useGsapEffect } from "@/components/motion/use-gsap-effect";
 import { BuildFeatures } from "./build-features";
 
 const copy = {
@@ -128,11 +126,10 @@ export function WhatWeBuild(): JSX.Element {
   const t = copy[locale];
   const sectionRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
+  useGsapEffect((gsap) => {
     const section = sectionRef.current;
     if (!section) return;
 
-    const gsap = ensureGsap();
     const reduced = prefersReducedMotion();
 
     const ctx = gsap.context(() => {

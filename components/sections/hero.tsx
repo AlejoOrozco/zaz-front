@@ -1,14 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState, type JSX } from "react";
-import { Entropy } from "@/components/ui/entropy";
+import { useEffect, useRef, type JSX } from "react";
+import dynamic from "next/dynamic";
 import { BookCallButton } from "@/components/ui/book-call-button";
 import { useSite } from "@/components/shell/site-provider";
-import {
-  ensureGsap,
-  prefersReducedMotion,
-} from "@/components/motion/gsap-setup";
+import { loadGsap } from "@/components/motion/gsap-setup";
+import { prefersReducedMotion } from "@/components/motion/prefers-reduced-motion";
 import { idleFloat } from "@/components/motion/helpers";
+
+const Entropy = dynamic(
+  () => import("@/components/ui/entropy").then((mod) => mod.Entropy),
+  {
+    loading: () => (
+      <div className="aspect-square w-full rounded-2xl border border-line bg-paper shadow-[0_8px_40px_rgba(0,0,0,0.06)]" />
+    ),
+  },
+);
 
 const copy = {
   en: {
@@ -27,41 +34,13 @@ const copy = {
   },
 } as const;
 
-function useEntropySize(): number {
-  const [size, setSize] = useState(420);
-
-  useEffect(() => {
-    function update(): void {
-      const width = window.innerWidth;
-      if (width < 480) {
-        setSize(Math.min(width - 48, 320));
-        return;
-      }
-      if (width < 768) {
-        setSize(360);
-        return;
-      }
-      if (width < 1024) {
-        setSize(400);
-        return;
-      }
-      setSize(440);
-    }
-
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
-  }, []);
-
-  return size;
-}
-
 function scrubHero(
+  gsap: Awaited<ReturnType<typeof loadGsap>>,
   section: HTMLElement,
   target: HTMLElement,
   end: { y: number; opacity: number },
 ): void {
-  ensureGsap().fromTo(
+  gsap.fromTo(
     target,
     { y: 0, opacity: 1 },
     {
@@ -82,7 +61,6 @@ function scrubHero(
 export function Hero(): JSX.Element {
   const { locale, theme } = useSite();
   const t = copy[locale];
-  const size = useEntropySize();
   const sectionRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const graphicRef = useRef<HTMLDivElement>(null);
@@ -94,14 +72,22 @@ export function Hero(): JSX.Element {
     const graphic = graphicRef.current;
     if (!section || !content || !graphic || prefersReducedMotion()) return;
 
-    const ctx = ensureGsap().context(() => {
-      if (floatRef.current) idleFloat(floatRef.current, { y: 10, duration: 3.6 });
-      scrubHero(section, graphic, { y: -80, opacity: 0.35 });
-      scrubHero(section, content, { y: -40, opacity: 0.15 });
-    }, section);
+    let cancelled = false;
+    let revert: (() => void) | undefined;
+
+    void loadGsap().then((gsap) => {
+      if (cancelled) return;
+      const ctx = gsap.context(() => {
+        if (floatRef.current) idleFloat(gsap, floatRef.current, { y: 10, duration: 3.6 });
+        scrubHero(gsap, section, graphic, { y: -80, opacity: 0.35 });
+        scrubHero(gsap, section, content, { y: -40, opacity: 0.15 });
+      }, section);
+      revert = () => ctx.revert();
+    });
 
     return () => {
-      ctx.revert();
+      cancelled = true;
+      revert?.();
     };
   }, [locale]);
 
@@ -139,9 +125,11 @@ export function Hero(): JSX.Element {
           ref={graphicRef}
           className="flex justify-center will-change-transform md:justify-end"
         >
-          <div ref={floatRef} className="will-change-transform">
+          <div
+            ref={floatRef}
+            className="w-[min(100%,20rem)] will-change-transform md:w-[22.5rem] lg:w-[27.5rem]"
+          >
             <Entropy
-              size={size}
               theme={theme}
               className="rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.06)]"
             />

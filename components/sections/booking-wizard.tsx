@@ -258,8 +258,12 @@ function QuestionStep({
       >
         {prompt.question}
       </h3>
+      <label htmlFor={`booking-${step}`} className="sr-only">
+        {prompt.question}
+      </label>
       <input
         ref={fieldRef}
+        id={`booking-${step}`}
         type={prompt.type}
         value={value}
         maxLength={FIELD_LIMITS[step]}

@@ -1,17 +1,15 @@
-import {
-  ensureGsap,
-  prefersReducedMotion,
-} from "@/components/motion/gsap-setup";
+import type { GsapInstance } from "@/components/motion/gsap-setup";
+import { prefersReducedMotion } from "@/components/motion/prefers-reduced-motion";
 
 type TweenTarget = string | Element | Element[] | NodeListOf<Element>;
 
 export function idleFloat(
+  gsapInstance: GsapInstance,
   targets: TweenTarget,
   options: { y?: number; duration?: number; delay?: number } = {},
-): ReturnType<ReturnType<typeof ensureGsap>["to"]> | null {
+): ReturnType<GsapInstance["to"]> | null {
   if (prefersReducedMotion()) return null;
 
-  const gsapInstance = ensureGsap();
   const { y = 8, duration = 3.2, delay = 0 } = options;
 
   return gsapInstance.to(targets, {

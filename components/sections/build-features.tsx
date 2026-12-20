@@ -7,7 +7,7 @@ import {
   type JSX,
   type KeyboardEvent,
 } from "react";
-import { prefersReducedMotion } from "@/components/motion/gsap-setup";
+import { prefersReducedMotion } from "@/components/motion/prefers-reduced-motion";
 import { useInView } from "@/lib/dom/use-in-view";
 import { cn } from "@/lib/utils";
 import { BuildPreview, type BuildFeatureId } from "./build-preview";

@@ -16,7 +16,7 @@ import {
   type SpringOptions,
 } from "motion/react";
 import { cn } from "@/lib/utils";
-import { prefersReducedMotion } from "@/components/motion/gsap-setup";
+import { prefersReducedMotion } from "@/components/motion/prefers-reduced-motion";
 import { OPTIMIZED_IMAGE_QUALITY } from "@/lib/images";
 import "./tilted-card.css";
 

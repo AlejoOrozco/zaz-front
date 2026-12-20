@@ -190,7 +190,7 @@ function Success({
       <p className="text-base leading-relaxed text-invert-fg/85">{message}</p>
       <button
         type="button"
-        className="mt-4 text-sm text-invert-fg/55 underline underline-offset-4 transition-colors duration-150 ease-out hover:text-invert-fg active:scale-[0.97]"
+        className="mt-4 text-sm text-invert-fg/70 underline underline-offset-4 transition-colors duration-150 ease-out hover:text-invert-fg active:scale-[0.97]"
         onClick={onAgain}
       >
         {againLabel}

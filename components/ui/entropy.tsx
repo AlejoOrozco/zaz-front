@@ -1,17 +1,27 @@
 "use client";
 
 import { useEffect, useRef, type JSX } from "react";
+import { afterIdle } from "@/lib/dom/after-idle";
 import { bindOffscreenPlayback } from "@/lib/dom/offscreen-playback";
+import { prefersReducedMotion } from "@/components/motion/prefers-reduced-motion";
+import {
+  createEntropyWorld,
+  drawEntropyWorld,
+  gridSizeForViewport,
+  refreshNeighbors,
+  stepEntropyWorld,
+} from "@/components/ui/entropy-sim";
+
+const MAX_DPR = 1.25;
+const FRAME_INTERVAL_MS = 1000 / 30;
 
 interface EntropyProps {
   className?: string;
-  size?: number;
   theme?: "light" | "dark";
 }
 
 export function Entropy({
   className = "",
-  size = 400,
   theme = "light",
 }: EntropyProps): JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -20,203 +30,79 @@ export function Entropy({
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const maybeContext = canvas.getContext("2d");
+    const maybeContext = canvas.getContext("2d", { alpha: true });
     if (!maybeContext) return;
-    const ctx: CanvasRenderingContext2D = maybeContext;
-
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = size * dpr;
-    canvas.height = size * dpr;
-    canvas.style.width = `${size}px`;
-    canvas.style.height = `${size}px`;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
+    const context: CanvasRenderingContext2D = maybeContext;
     const particleColor = theme === "light" ? "#0A0A0A" : "#FFFFFF";
+    const reduced = prefersReducedMotion();
 
-    class Particle {
-      x: number;
-      y: number;
-      size: number;
-      order: boolean;
-      velocity: { x: number; y: number };
-      originalX: number;
-      originalY: number;
-      influence: number;
-      neighbors: Particle[];
-
-      constructor(x: number, y: number, order: boolean) {
-        this.x = x;
-        this.y = y;
-        this.originalX = x;
-        this.originalY = y;
-        this.size = 2;
-        this.order = order;
-        this.velocity = {
-          x: (Math.random() - 0.5) * 2,
-          y: (Math.random() - 0.5) * 2,
-        };
-        this.influence = 0;
-        this.neighbors = [];
-      }
-
-      update(): void {
-        if (this.order) {
-          const dx = this.originalX - this.x;
-          const dy = this.originalY - this.y;
-
-          const chaosInfluence = { x: 0, y: 0 };
-          this.neighbors.forEach((neighbor) => {
-            if (!neighbor.order) {
-              const distance = Math.hypot(
-                this.x - neighbor.x,
-                this.y - neighbor.y,
-              );
-              const strength = Math.max(0, 1 - distance / 100);
-              chaosInfluence.x += neighbor.velocity.x * strength;
-              chaosInfluence.y += neighbor.velocity.y * strength;
-              this.influence = Math.max(this.influence, strength);
-            }
-          });
-
-          this.x +=
-            dx * 0.05 * (1 - this.influence) +
-            chaosInfluence.x * this.influence;
-          this.y +=
-            dy * 0.05 * (1 - this.influence) +
-            chaosInfluence.y * this.influence;
-
-          this.influence *= 0.99;
-          return;
-        }
-
-        this.velocity.x += (Math.random() - 0.5) * 0.5;
-        this.velocity.y += (Math.random() - 0.5) * 0.5;
-        this.velocity.x *= 0.95;
-        this.velocity.y *= 0.95;
-        this.x += this.velocity.x;
-        this.y += this.velocity.y;
-
-        if (this.x < 0 || this.x > size / 2) this.velocity.x *= -1;
-        if (this.y < 0 || this.y > size) this.velocity.y *= -1;
-        this.x = Math.max(0, Math.min(size / 2, this.x));
-        this.y = Math.max(0, Math.min(size, this.y));
-      }
-
-      draw(context: CanvasRenderingContext2D): void {
-        const alpha = this.order ? 0.8 - this.influence * 0.5 : 0.8;
-        context.fillStyle = `${particleColor}${Math.round(alpha * 255)
-          .toString(16)
-          .padStart(2, "0")}`;
-        context.beginPath();
-        context.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        context.fill();
-      }
-    }
-
-    const particles: Particle[] = [];
-    const gridSize = 25;
-    const spacing = size / gridSize;
-
-    for (let i = 0; i < gridSize; i++) {
-      for (let j = 0; j < gridSize; j++) {
-        const x = spacing * i + spacing / 2;
-        const y = spacing * j + spacing / 2;
-        const order = x >= size / 2;
-        particles.push(new Particle(x, y, order));
-      }
-    }
-
-    function updateNeighbors(): void {
-      particles.forEach((particle) => {
-        particle.neighbors = particles.filter((other) => {
-          if (other === particle) return false;
-          const distance = Math.hypot(
-            particle.x - other.x,
-            particle.y - other.y,
-          );
-          return distance < 100;
-        });
-      });
-    }
-
-    let time = 0;
+    let world = createEntropyWorld(1, 2);
+    let frame = 0;
     let animationId = 0;
+    let lastFrameAt = 0;
     let isActive = true;
     let playing = false;
+    let size = 0;
 
-    function animate(): void {
-      if (!isActive || !playing) return;
+    const resize = (): void => {
+      const nextSize = Math.max(1, Math.round(canvas.clientWidth));
+      if (nextSize === size) return;
+      size = nextSize;
+      const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+      context.setTransform(dpr, 0, 0, dpr, 0, 0);
+      world = createEntropyWorld(size, gridSizeForViewport(window.innerWidth));
+      refreshNeighbors(world);
+      drawEntropyWorld(context, world, particleColor);
+    };
 
-      ctx.clearRect(0, 0, size, size);
-
-      if (time % 30 === 0) {
-        updateNeighbors();
-      }
-
-      particles.forEach((particle) => {
-        particle.update();
-        particle.draw(ctx);
-
-        particle.neighbors.forEach((neighbor) => {
-          const distance = Math.hypot(
-            particle.x - neighbor.x,
-            particle.y - neighbor.y,
-          );
-          if (distance < 50) {
-            const alpha = 0.2 * (1 - distance / 50);
-            ctx.strokeStyle = `${particleColor}${Math.round(alpha * 255)
-              .toString(16)
-              .padStart(2, "0")}`;
-            ctx.beginPath();
-            ctx.moveTo(particle.x, particle.y);
-            ctx.lineTo(neighbor.x, neighbor.y);
-            ctx.stroke();
-          }
-        });
-      });
-
-      ctx.strokeStyle = `${particleColor}4D`;
-      ctx.lineWidth = 0.5;
-      ctx.beginPath();
-      ctx.moveTo(size / 2, 0);
-      ctx.lineTo(size / 2, size);
-      ctx.stroke();
-
-      time += 1;
+    const animate = (now: number): void => {
       if (!isActive || !playing) return;
       animationId = requestAnimationFrame(animate);
-    }
+      if (now - lastFrameAt < FRAME_INTERVAL_MS) return;
+      lastFrameAt = now;
+      stepEntropyWorld(world, frame);
+      drawEntropyWorld(context, world, particleColor);
+      frame += 1;
+    };
 
-    function setPlaying(shouldPlay: boolean): void {
-      if (!isActive || shouldPlay === playing) return;
+    const setPlaying = (shouldPlay: boolean): void => {
+      if (!isActive || reduced || shouldPlay === playing) return;
       playing = shouldPlay;
       cancelAnimationFrame(animationId);
       if (shouldPlay) animationId = requestAnimationFrame(animate);
-    }
+    };
 
-    const releasePlayback = bindOffscreenPlayback(
-      canvas.parentElement ?? canvas,
-      setPlaying,
-    );
+    resize();
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(canvas);
+
+    let releasePlayback = (): void => undefined;
+    const cancelIdle = afterIdle(() => {
+      if (!isActive) return;
+      releasePlayback = bindOffscreenPlayback(
+        canvas.parentElement ?? canvas,
+        setPlaying,
+      );
+    });
 
     return () => {
       isActive = false;
       playing = false;
+      cancelIdle();
       cancelAnimationFrame(animationId);
+      resizeObserver.disconnect();
       releasePlayback();
     };
-  }, [size, theme]);
+  }, [theme]);
 
   return (
     <div
-      className={`relative overflow-hidden border border-line bg-paper ${className}`}
-      style={{ width: size, height: size }}
+      className={`relative aspect-square w-full overflow-hidden border border-line bg-paper ${className}`}
       aria-hidden="true"
     >
-      <canvas
-        ref={canvasRef}
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
-      />
+      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
     </div>
   );
 }

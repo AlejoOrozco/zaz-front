@@ -68,6 +68,7 @@ export function FadeSwap({
             : "relative translate-y-0 opacity-100",
         )}
         aria-hidden={showSecondary}
+        inert={showSecondary}
       >
         {primary}
       </div>
@@ -80,6 +81,7 @@ export function FadeSwap({
             : "pointer-events-none absolute inset-x-0 top-0 -translate-y-1 opacity-0",
         )}
         aria-hidden={!showSecondary}
+        inert={!showSecondary}
       >
         {secondary}
       </div>
