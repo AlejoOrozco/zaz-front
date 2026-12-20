@@ -11,7 +11,7 @@ import {
 const copy = {
   en: {
     headline: "How I work.",
-    closing: "That's it. The risk is on me.",
+    closing: "That's it.",
     cta: "Schedule a call",
     steps: [
       {
@@ -34,7 +34,7 @@ const copy = {
   },
   es: {
     headline: "Cómo trabajo.",
-    closing: "Eso es todo. El riesgo es mío.",
+    closing: "Así de fácil.",
     cta: "Agenda una llamada",
     steps: [
       {

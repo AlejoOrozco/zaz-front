@@ -114,6 +114,38 @@ function FeaturePhrases({
 
 const PREVIEW_PLAY_MARGIN = "400px 0px";
 
+function FeatureCopy({
+  features,
+  activeId,
+}: {
+  features: readonly [BuildFeature, ...BuildFeature[]];
+  activeId: BuildFeatureId;
+}): JSX.Element {
+  return (
+    <div className="mt-10 grid border-t border-line pt-6">
+      {features.map((feature) => {
+        const isActive = feature.id === activeId;
+        return (
+          <article
+            key={feature.id}
+            className={cn(
+              "col-start-1 row-start-1 transition-opacity duration-300 ease-out motion-reduce:transition-none",
+              isActive ? "opacity-100" : "pointer-events-none opacity-0",
+            )}
+            aria-hidden={!isActive}
+            inert={!isActive}
+          >
+            <h3 className="text-base font-medium text-ink">{feature.label}</h3>
+            <p className="mt-1 max-w-xl text-base leading-relaxed text-ink-2">
+              {feature.description}
+            </p>
+          </article>
+        );
+      })}
+    </div>
+  );
+}
+
 export function BuildFeatures(props: BuildFeaturesProps): JSX.Element {
   const { features } = props;
   const previewRef = useRef<HTMLDivElement>(null);
@@ -128,27 +160,7 @@ export function BuildFeatures(props: BuildFeaturesProps): JSX.Element {
     <>
       <div data-build-reveal className="min-w-0">
         <FeaturePhrases {...props} activeIndex={activeIndex} select={select} />
-        <ul className="mt-10 space-y-5 border-t border-line pt-6">
-          {features.map((feature) => {
-            const isActive = feature.id === active.id;
-            return (
-              <li key={feature.id}>
-                <h3
-                  className={
-                    isActive
-                      ? "text-base font-medium text-ink"
-                      : "text-base font-medium text-ink-2"
-                  }
-                >
-                  {feature.label}
-                </h3>
-                <p className="mt-1 max-w-xl text-base leading-relaxed text-ink-2">
-                  {feature.description}
-                </p>
-              </li>
-            );
-          })}
-        </ul>
+        <FeatureCopy features={features} activeId={active.id} />
       </div>
       <div
         ref={previewRef}

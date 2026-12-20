@@ -6,7 +6,7 @@ import { useSite } from "@/components/shell/site-provider";
 
 const copy = {
   en: {
-    headline: "Who this is for.",
+    headline: "Who is my work for?",
     lead: "For entrepreneurs and small businesses in the Oriente Antioqueño. A website, a shop, custom software, or an AI agent: the work follows what you need, and the scope follows your budget.",
     items: [
       {
@@ -24,7 +24,7 @@ const copy = {
     ],
   },
   es: {
-    headline: "Para quién es.",
+    headline: "¿Para quiénes va dirigido mi trabajo?",
     lead: "Para emprendedores y negocios pequeños del Oriente Antioqueño. Una página, una tienda, software a la medida o un agente de IA: el trabajo sigue lo que necesitas, y el alcance sigue tu presupuesto.",
     items: [
       {
@@ -60,7 +60,7 @@ export function WhoFor(): JSX.Element {
         <h2
           data-who-reveal
           id="who-heading"
-          className="max-w-xl font-sans text-[clamp(1.75rem,4vw,3rem)] font-semibold leading-[1.1] tracking-tight text-ink"
+          className="max-w-3xl font-sans text-[clamp(1.75rem,4vw,3rem)] font-semibold leading-[1.1] tracking-tight text-ink"
         >
           {t.headline}
         </h2>
@@ -74,7 +74,7 @@ export function WhoFor(): JSX.Element {
         <ul className="mt-12 grid gap-4 md:grid-cols-3">
           {t.items.map((item) => (
             <li key={item.title} data-who-reveal>
-              <div className="h-full rounded-[14px] border border-line bg-paper p-6 transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-ink/25 hover:shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
+              <div className="h-full rounded-[14px] border border-line bg-paper p-6 transition-[border-color,box-shadow] duration-200 hover:border-ink/25 hover:shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
                 <h3 className="text-lg font-semibold tracking-tight text-ink">
                   {item.title}
                 </h3>

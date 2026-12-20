@@ -10,6 +10,28 @@ import {
 // ScrollTrigger resolves percentages against stable 100vh, even in landscape.
 const VIEWPORT_PERCENT_PER_STEP = 70;
 
+const ROMAN_GLYPHS: readonly (readonly [number, string])[] = [
+  [10, "X"],
+  [9, "IX"],
+  [5, "V"],
+  [4, "IV"],
+  [1, "I"],
+];
+
+function toRoman(value: number): string {
+  if (!Number.isInteger(value) || value < 1) return "";
+
+  let remaining = value;
+  let numeral = "";
+  for (const [amount, glyph] of ROMAN_GLYPHS) {
+    while (remaining >= amount) {
+      numeral += glyph;
+      remaining -= amount;
+    }
+  }
+  return numeral;
+}
+
 const copy = {
   en: {
     headline: "What the work includes.",
@@ -82,7 +104,7 @@ export function WhatIOffer(): JSX.Element {
       gsap.set(steps, { autoAlpha: 1, clearProps: "transform" });
       if (progress) gsap.set(progress, { scaleX: 1 });
       if (counter) {
-        counter.textContent = String(stepCount).padStart(2, "0");
+        counter.textContent = toRoman(stepCount);
       }
       return;
     }
@@ -110,7 +132,7 @@ export function WhatIOffer(): JSX.Element {
               stepCount - 1,
               Math.floor(self.progress * stepCount),
             );
-            counter.textContent = String(index + 1).padStart(2, "0");
+            counter.textContent = toRoman(index + 1);
           },
         },
       });
@@ -159,7 +181,7 @@ export function WhatIOffer(): JSX.Element {
     return () => ctx.revert();
   }, [locale]);
 
-  const total = String(t.items.length).padStart(2, "0");
+  const total = toRoman(t.items.length);
 
   return (
     <section
@@ -182,7 +204,7 @@ export function WhatIOffer(): JSX.Element {
 
           <div className="relative mt-14 min-h-[14rem] overflow-hidden md:mt-20 md:min-h-[16rem]">
             {t.items.map((item, index) => {
-              const number = String(index + 1).padStart(2, "0");
+              const number = toRoman(index + 1);
               return (
                 <div
                   key={item.title}
@@ -224,8 +246,8 @@ export function WhatIOffer(): JSX.Element {
               className="shrink-0 text-[0.75rem] tabular-nums tracking-[0.14em] text-ink-3"
               aria-hidden="true"
             >
-              <span ref={counterRef}>01</span>
-              <span className="mx-1 text-ink-3/50">/</span>
+              <span ref={counterRef}>I</span>
+              <span className="mx-1 text-ink-3">/</span>
               <span>{total}</span>
             </p>
           </div>

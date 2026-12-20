@@ -79,29 +79,20 @@ export function BudgetFit(): JSX.Element {
           {t.lead}
         </p>
 
-        <ol className="mt-12 grid gap-4 md:grid-cols-2">
-          {t.items.map((item, index) => {
-            const number = String(index + 1).padStart(2, "0");
-            return (
-              <li key={item.title} data-budget-reveal>
-                <div className="h-full rounded-[14px] border border-line bg-paper p-6 transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-ink/25 hover:shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
-                  <span
-                    className="font-sans text-sm font-medium tracking-[0.14em] text-ink-3"
-                    aria-hidden="true"
-                  >
-                    {number}
-                  </span>
-                  <h3 className="mt-3 text-lg font-semibold tracking-tight text-ink md:text-xl">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 max-w-xl text-base leading-relaxed text-ink-2">
-                    {item.body}
-                  </p>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
+        <ul className="mt-12 grid gap-4 md:grid-cols-2">
+          {t.items.map((item) => (
+            <li key={item.title} data-budget-reveal>
+              <div className="h-full rounded-[14px] border border-line bg-paper p-6 transition-[border-color,box-shadow] duration-200 hover:border-ink/25 hover:shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
+                <h3 className="text-lg font-semibold tracking-tight text-ink md:text-xl">
+                  {item.title}
+                </h3>
+                <p className="mt-2 max-w-xl text-base leading-relaxed text-ink-2">
+                  {item.body}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

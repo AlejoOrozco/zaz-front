@@ -1,11 +1,14 @@
 "use client";
 
-import type { JSX } from "react";
-import { useSite } from "@/components/shell/site-provider";
+import { useId, useRef, useState, type JSX, type RefObject } from "react";
+import { prefersReducedMotion } from "@/components/motion/prefers-reduced-motion";
+import { useGsapEffect } from "@/components/motion/use-gsap-effect";
+import { useSite, type Locale } from "@/components/shell/site-provider";
+import { cn } from "@/lib/utils";
 
 const copy = {
   en: {
-    headline: "Questions, answered plainly.",
+    headline: "Frequently asked questions.",
     items: [
       {
         q: "Who is this for?",
@@ -38,7 +41,7 @@ const copy = {
     ],
   },
   es: {
-    headline: "Preguntas claras.",
+    headline: "Preguntas frecuentes.",
     items: [
       {
         q: "¿Para quién es esto?",
@@ -72,37 +75,104 @@ const copy = {
   },
 } as const;
 
+interface FaqEntry {
+  q: string;
+  a: string;
+}
+
+function FaqItem({ item }: { item: FaqEntry }): JSX.Element {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+
+  return (
+    <div data-faq-reveal className="border-b border-line">
+      <h3>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => setOpen((current) => !current)}
+          className="flex w-full cursor-pointer items-center justify-between gap-4 py-5 text-left"
+        >
+          <span className="text-base font-semibold tracking-tight text-ink md:text-lg">
+            {item.q}
+          </span>
+          <span aria-hidden="true" className={cn("mt-0.5 h-2 w-2 shrink-0 rotate-45 border-r border-b border-ink-3 transition-transform duration-200 ease-out", open && "-rotate-135")} />
+        </button>
+      </h3>
+      <div
+        id={panelId}
+        inert={!open}
+        className={cn(
+          "grid transition-[grid-template-rows] duration-200 ease-out",
+          open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+        )}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <p className="pb-5 text-base leading-relaxed text-ink-2">{item.a}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function useFaqReveal(
+  sectionRef: RefObject<HTMLElement | null>,
+  locale: Locale,
+): void {
+  useGsapEffect((gsap) => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const ctx = gsap.context(() => {
+      const parts = Array.from(
+        section.querySelectorAll<HTMLElement>("[data-faq-reveal]"),
+      );
+      if (parts.length === 0 || prefersReducedMotion()) {
+        gsap.set(parts, { clearProps: "all" });
+        return;
+      }
+
+      gsap.from(parts, {
+        opacity: 0,
+        y: 16,
+        duration: 0.55,
+        stagger: 0.12,
+        ease: "power3.out",
+        scrollTrigger: { trigger: section, start: "top 75%", once: true },
+      });
+    }, section);
+
+    return () => ctx.revert();
+  }, [locale, sectionRef]);
+}
+
 export function Faq(): JSX.Element {
   const { locale } = useSite();
   const t = copy[locale];
+  const sectionRef = useRef<HTMLElement>(null);
+  useFaqReveal(sectionRef, locale);
 
   return (
     <section
+      ref={sectionRef}
       id="faq"
       className="relative py-[clamp(5rem,12vw,10rem)]"
       aria-labelledby="faq-heading"
     >
       <div className="mx-auto w-full max-w-[1200px] px-6 md:px-8">
         <h2
+          data-faq-reveal
           id="faq-heading"
           className="max-w-xl font-sans text-[clamp(1.75rem,4vw,3rem)] font-semibold leading-[1.1] tracking-tight text-ink"
         >
           {t.headline}
         </h2>
-        <dl className="mt-12 grid gap-8 md:grid-cols-2">
+        <div className="mt-12 grid gap-x-12 md:grid-cols-2">
           {t.items.map((item) => (
-            <div key={item.q}>
-              <dt>
-                <h3 className="text-lg font-semibold tracking-tight text-ink">
-                  {item.q}
-                </h3>
-              </dt>
-              <dd className="mt-2 max-w-xl text-base leading-relaxed text-ink-2">
-                {item.a}
-              </dd>
-            </div>
+            <FaqItem key={item.q} item={item} />
           ))}
-        </dl>
+        </div>
       </div>
     </section>
   );
