@@ -29,7 +29,7 @@ const tones = {
   },
 } as const;
 
-export type PrivacyNoticeTone = keyof typeof tones;
+type PrivacyNoticeTone = keyof typeof tones;
 
 export function PrivacyNotice({
   tone = "default",

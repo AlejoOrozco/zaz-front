@@ -23,10 +23,11 @@ import {
   validatePersonFields,
   type PersonFieldKey,
 } from "@/lib/validation/fields";
+import type { StepMotion } from "@/components/sections/step-direction";
 
-const STEPS = ["name", "email", "phone", "review"] as const;
+export const BOOKING_WIZARD_STEPS = ["name", "email", "phone", "review"] as const;
 
-export type BookingWizardStep = (typeof STEPS)[number];
+export type BookingWizardStep = (typeof BOOKING_WIZARD_STEPS)[number];
 type QuestionStep = Exclude<BookingWizardStep, "review">;
 
 const QUESTIONS: readonly QuestionStep[] = ["name", "email", "phone"];
@@ -39,8 +40,14 @@ const localCopy = {
 const fieldClassName =
   "mt-5 w-full border-0 border-b bg-transparent px-0 py-3 text-[clamp(1.15rem,2vw,1.45rem)] font-medium tracking-tight text-ink outline-none transition-[border-color] duration-200 ease-out";
 
+interface StepError {
+  step: QuestionStep;
+  message: string;
+}
+
 export function BookingWizard({
   step,
+  direction,
   onStepChange,
   values,
   onChange,
@@ -56,6 +63,7 @@ export function BookingWizard({
   onSendSuccess,
 }: {
   step: BookingWizardStep;
+  direction: StepMotion;
   onStepChange: (step: BookingWizardStep) => void;
   values: Record<QuestionStep, string>;
   onChange: (field: QuestionStep, value: string) => void;
@@ -76,13 +84,11 @@ export function BookingWizard({
   const headingRef = useRef<HTMLHeadingElement>(null);
   const fieldRef = useRef<HTMLInputElement>(null);
   const isFirstStep = useRef(true);
-  const [stepError, setStepError] = useState<string | null>(null);
-  const direction = useStepDirection(step);
+  const [stepError, setStepError] = useState<StepError | null>(null);
   const sendBackground = theme === "dark" ? "#f5f5f6" : "#0a0a0a";
   const sendColor = theme === "dark" ? "#0a0a0a" : "#fafafa";
 
   useEffect(() => {
-    setStepError(null);
     if (isFirstStep.current) {
       isFirstStep.current = false;
       return;
@@ -91,19 +97,27 @@ export function BookingWizard({
     target?.focus({ preventScroll: true });
   }, [step]);
 
+  function goToStep(next: BookingWizardStep): void {
+    setStepError(null);
+    onStepChange(next);
+  }
+
   function advance(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
     if (submitting || step === "review") return;
     const failure = validatePersonFields(values, shared.fields)[step];
     if (failure) {
-      setStepError(failure);
+      setStepError({ step, message: failure });
       return;
     }
-    const next = STEPS[STEPS.indexOf(step) + 1];
-    if (next) onStepChange(next);
+    const next = BOOKING_WIZARD_STEPS[BOOKING_WIZARD_STEPS.indexOf(step) + 1];
+    if (next) goToStep(next);
   }
 
-  const visibleError = step === "review" ? undefined : (stepError ?? fieldErrors[step]);
+  const localError =
+    step !== "review" && stepError?.step === step ? stepError.message : null;
+  const visibleError =
+    step === "review" ? undefined : (localError ?? fieldErrors[step]);
 
   return (
     <form className="flex min-w-0 flex-col" noValidate onSubmit={advance}>
@@ -113,7 +127,7 @@ export function BookingWizard({
         label={shared.progress}
         step={step}
         names={{ name: shared.name, email: shared.email, phone: shared.phone }}
-        onStepChange={onStepChange}
+        onStepChange={goToStep}
       />
       <div
         key={step}
@@ -131,7 +145,7 @@ export function BookingWizard({
             noSlot={local.noSlot}
             submitError={submitError}
             shared={shared}
-            onEdit={onStepChange}
+            onEdit={goToStep}
           />
         ) : (
           <QuestionStep
@@ -164,26 +178,13 @@ export function BookingWizard({
         onSubmit={onSubmit}
         onSendSuccess={onSendSuccess}
         onBack={() => {
-          const previous = STEPS[STEPS.indexOf(step) - 1];
-          if (previous) onStepChange(previous);
+          const previous =
+            BOOKING_WIZARD_STEPS[BOOKING_WIZARD_STEPS.indexOf(step) - 1];
+          if (previous) goToStep(previous);
         }}
       />
     </form>
   );
-}
-
-function useStepDirection(step: BookingWizardStep): "forward" | "back" {
-  const previousRef = useRef(step);
-  const [direction, setDirection] = useState<"forward" | "back">("forward");
-  if (previousRef.current !== step) {
-    const next =
-      STEPS.indexOf(step) >= STEPS.indexOf(previousRef.current)
-        ? "forward"
-        : "back";
-    previousRef.current = step;
-    if (next !== direction) setDirection(next);
-  }
-  return direction;
 }
 
 function Progress({
@@ -197,7 +198,7 @@ function Progress({
   names: Record<QuestionStep, string>;
   onStepChange: (step: BookingWizardStep) => void;
 }): JSX.Element {
-  const current = STEPS.indexOf(step);
+  const current = BOOKING_WIZARD_STEPS.indexOf(step);
   return (
     <nav aria-label={label} className="mt-6">
       <ol className="flex gap-2">

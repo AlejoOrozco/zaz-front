@@ -8,13 +8,7 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 
-/**
- * Crossfades primary ↔ secondary.
- * Whichever is active stays in normal document flow so section height
- * collapses to the visible content (no leftover empty space).
- * When height shrinks on success, scroll is adjusted so the page does
- * not jump into the next section.
- */
+/** When height shrinks on success, scroll is adjusted so the page does not jump. */
 export function FadeSwap({
   showSecondary,
   primary,

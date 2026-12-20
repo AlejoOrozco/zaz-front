@@ -6,14 +6,9 @@ import { bindOffscreenPlayback } from "@/lib/dom/offscreen-playback";
 interface EntropyProps {
   className?: string;
   size?: number;
-  /** Matches site theme: light = black particles on white; dark = white on black. */
   theme?: "light" | "dark";
 }
 
-/**
- * Order ↔ chaos particle field.
- * Left = chaos (ideas), right = order (software)   matches the brand motif.
- */
 export function Entropy({
   className = "",
   size = 400,
@@ -101,7 +96,6 @@ export function Entropy({
         this.x += this.velocity.x;
         this.y += this.velocity.y;
 
-        // Chaos lives on the LEFT half (ideas)
         if (this.x < 0 || this.x > size / 2) this.velocity.x *= -1;
         if (this.y < 0 || this.y > size) this.velocity.y *= -1;
         this.x = Math.max(0, Math.min(size / 2, this.x));
@@ -127,7 +121,6 @@ export function Entropy({
       for (let j = 0; j < gridSize; j++) {
         const x = spacing * i + spacing / 2;
         const y = spacing * j + spacing / 2;
-        // Right half = order (software); left half = chaos (ideas)
         const order = x >= size / 2;
         particles.push(new Particle(x, y, order));
       }

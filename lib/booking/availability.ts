@@ -37,10 +37,6 @@ function rangesOverlap(
   return aStart < bEnd && bStart < aEnd;
 }
 
-/**
- * Generate all schedule slots for a Bogota calendar day and mark
- * occupancy. Past slots and dates outside the horizon are empty.
- */
 export function buildAvailability(params: {
   date: string;
   occupied: readonly OccupiedInterval[];

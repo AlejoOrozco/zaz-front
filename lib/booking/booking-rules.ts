@@ -34,10 +34,6 @@ interface BookingRuleSuccess {
 
 type BookingRuleResult = BookingRuleSuccess | BookingRuleFailure;
 
-/**
- * Server-side booking rules. Duration is always MEETING_DURATION_MINUTES  
- * clients cannot choose a different length.
- */
 export function validateMeetingRequest(
   startAtInput: string,
   now: Date = new Date(),
@@ -51,7 +47,6 @@ export function validateMeetingRequest(
     };
   }
 
-  // Canonicalize to America/Bogota wall time → UTC (ignore client drift).
   const startAt = normalizeBogotaSlotStart(parsed);
 
   if (startAt.getTime() <= now.getTime()) {

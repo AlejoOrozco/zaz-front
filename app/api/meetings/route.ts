@@ -48,12 +48,6 @@ export async function POST(request: Request): Promise<Response> {
     phone: parsed.data.phone,
     startAt: parsed.data.startAt,
   };
-  const recaptchaError = await recaptchaGuard({
-    token: recaptchaToken,
-    expectedAction: RECAPTCHA_ACTIONS.meeting,
-    remoteIp: ip,
-  });
-  if (recaptchaError) return recaptchaError;
 
   const rules = validateMeetingRequest(meeting.startAt);
   if (!rules.ok) {
@@ -62,6 +56,13 @@ export async function POST(request: Request): Promise<Response> {
       message: rules.message,
     });
   }
+
+  const recaptchaError = await recaptchaGuard({
+    token: recaptchaToken,
+    expectedAction: RECAPTCHA_ACTIONS.meeting,
+    remoteIp: ip,
+  });
+  if (recaptchaError) return recaptchaError;
 
   const reserved = await reserveMeeting({
     name: meeting.name,

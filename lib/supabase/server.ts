@@ -2,10 +2,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 let cached: SupabaseClient | null = null;
 
-/**
- * Server-only Supabase client using the service role key.
- * Bypasses RLS   never import this module from client components.
- */
+/** Server-only. Bypasses RLS; never import this module from client components. */
 export function getSupabaseAdmin(): SupabaseClient {
   if (cached) return cached;
 

@@ -10,10 +10,6 @@ interface ZazLogoProps {
   href?: string;
 }
 
-/**
- * Better Stack–style lockup: mark + wordmark.
- * Inherits text color for both mark and “zaz”.
- */
 export function ZazLogo({
   className,
   href,

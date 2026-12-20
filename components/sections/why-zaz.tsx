@@ -10,7 +10,7 @@ import {
 
 const copy = {
   en: {
-    headline: "Why zaz.",
+    headline: "How I work.",
     closing: "That's it. The risk is on me.",
     cta: "Schedule a call",
     steps: [
@@ -33,7 +33,7 @@ const copy = {
     ],
   },
   es: {
-    headline: "Por qué zaz.",
+    headline: "Cómo trabajo.",
     closing: "Eso es todo. El riesgo es mío.",
     cta: "Agenda una llamada",
     steps: [
@@ -43,11 +43,11 @@ const copy = {
       },
       {
         title: "Me cuentas el problema y tu presupuesto",
-        body: "Qué necesitas y cuanto estás dispuesto a invertir.",
+        body: "Qué necesitas y cuánto estás dispuesto a invertir.",
       },
       {
         title: "Te muestro la solución para ese presupuesto",
-        body: "Sin promesas falsas. Un plan real que seguiré basado en tu presupuesto.",
+        body: "Un plan real, con el alcance que cabe en ese presupuesto.",
       },
       {
         title: "Yo creo. Tú solo ves el progreso",

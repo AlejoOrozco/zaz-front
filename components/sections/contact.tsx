@@ -18,16 +18,23 @@ import {
   type ContactAnswers,
   type ContactWizardStep,
 } from "@/components/sections/contact-wizard";
+import { CONTACT_WIZARD_STEPS } from "@/components/sections/contact-wizard-copy";
+import {
+  stepDirection,
+  type StepMotion,
+} from "@/components/sections/step-direction";
 
 const copy = {
   en: {
-    success: "Thanks, your message was received. We'll get back to you soon.",
+    heading: "Write to me.",
+    success: "Thanks, your message was received. I'll reply soon.",
     another: "Send another message",
     sphereLabel: "contact.",
     fields: fieldMessagesByLocale.en,
   },
   es: {
-    success: "Gracias, recibimos tu mensaje. Te responderemos pronto.",
+    heading: "Escríbeme.",
+    success: "Gracias, recibimos tu mensaje. Te respondo pronto.",
     another: "Enviar otro mensaje",
     sphereLabel: "contacto",
     fields: fieldMessagesByLocale.es,
@@ -42,6 +49,7 @@ export function Contact(): JSX.Element {
   const { getRecaptchaToken } = useRecaptchaToken();
 
   const [step, setStep] = useState<ContactWizardStep>("name");
+  const [direction, setDirection] = useState<StepMotion>("forward");
   const [answers, setAnswers] = useState<ContactAnswers>({
     name: "",
     email: "",
@@ -59,6 +67,11 @@ export function Contact(): JSX.Element {
   );
 
   useEffect(() => () => clearTimeout(successTimer.current), []);
+
+  function moveToStep(next: ContactWizardStep): void {
+    setDirection(stepDirection(CONTACT_WIZARD_STEPS, step, next));
+    setStep(next);
+  }
 
   function changeAnswer(field: ContactFieldKey, value: string): void {
     const next = sanitizeContactField(field, value);
@@ -79,7 +92,7 @@ export function Contact(): JSX.Element {
       setFieldErrors(nextFieldErrors);
       const firstInvalid = FIELD_ORDER.find((key) => nextFieldErrors[key]);
       if (firstInvalid) {
-        setStep(firstInvalid);
+        moveToStep(firstInvalid);
         throw new Error("Contact details are incomplete.");
       }
 
@@ -98,7 +111,7 @@ export function Contact(): JSX.Element {
       setSubmitting(false);
       routeSubmitError(err, {
         setFieldErrors,
-        setStep,
+        setStep: moveToStep,
       });
       throw err;
     }
@@ -110,7 +123,7 @@ export function Contact(): JSX.Element {
       setSuccessMessage(deliveredMessage.current ?? t.success);
       setAnswers({ name: "", email: "", phone: "", message: "" });
       setFieldErrors({});
-      setStep("name");
+      moveToStep("name");
       setSubmitting(false);
     }, 1100);
   }
@@ -119,17 +132,24 @@ export function Contact(): JSX.Element {
     <section
       id="contact"
       className="relative flex min-h-svh scroll-mt-24 items-center overflow-hidden bg-invert-bg py-[clamp(3rem,6vh,5rem)] text-invert-fg"
-      aria-labelledby="contact-heading"
+      aria-labelledby="contact-section-heading"
     >
       <div className="relative mx-auto grid w-full max-w-[1200px] items-center gap-8 px-6 md:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:gap-6">
         <div className="relative z-10 min-w-0">
+          <h2
+            id="contact-section-heading"
+            className="mb-6 max-w-xl font-sans text-[clamp(1.75rem,4vw,2.6rem)] font-semibold leading-[1.08] tracking-tight"
+          >
+            {t.heading}
+          </h2>
           <FadeSwap
             className="max-w-xl"
             showSecondary={Boolean(successMessage)}
             primary={
               <ContactWizard
                 step={step}
-                onStepChange={setStep}
+                direction={direction}
+                onStepChange={moveToStep}
                 values={answers}
                 onChange={changeAnswer}
                 fieldErrors={fieldErrors}

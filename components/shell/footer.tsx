@@ -8,26 +8,30 @@ import { ZazMark } from "@/components/brand/zaz-mark";
 
 const copy = {
   en: {
-    tagline: "Your ideas into software.",
+    tagline:
+      "Websites and custom software for businesses in the Oriente Antioqueño.",
     navigate: "Navigate",
     contact: "Contact",
     build: "What I build",
-    why: "Why zaz",
-    offer: "What I offer",
+    why: "How I work",
+    offer: "What it includes",
     founder: "Founder",
     book: "Book a call",
+    place: "Rionegro, Marinilla, El Carmen de Viboral, Guarne, and eastern Antioquia.",
     founded: "Founded by Alejandro Gómez Orozco.",
     copyright: "All rights reserved.",
   },
   es: {
-    tagline: "Tus ideas en software.",
+    tagline:
+      "Páginas web y software a la medida para negocios del Oriente Antioqueño.",
     navigate: "Navegar",
     contact: "Contacto",
     build: "Qué construyo",
-    why: "Por qué zaz",
-    offer: "Lo que ofrezco",
+    why: "Cómo trabajo",
+    offer: "Qué incluye",
     founder: "Fundador",
     book: "Agenda una llamada",
+    place: "Rionegro, Marinilla, El Carmen de Viboral, Guarne y el Oriente antioqueño.",
     founded: "Fundada por Alejandro Gómez Orozco.",
     copyright: "Todos los derechos reservados.",
   },
@@ -56,6 +60,9 @@ export function Footer(): JSX.Element {
           <ZazLogo />
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-ink-2">
             {t.tagline}
+          </p>
+          <p className="mt-3 max-w-xs text-sm leading-relaxed text-ink-2">
+            {t.place}
           </p>
         </div>
 

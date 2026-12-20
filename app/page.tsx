@@ -1,4 +1,5 @@
 import type { JSX } from "react";
+import { HomeJsonLd } from "@/components/seo/json-ld";
 import { ZazMark } from "@/components/brand/zaz-mark";
 import { Header } from "@/components/shell/header";
 import { Footer } from "@/components/shell/footer";
@@ -12,11 +13,13 @@ import { Founder } from "@/components/sections/founder";
 import { RecaptchaProvider } from "@/components/recaptcha/recaptcha-provider";
 import { Contact } from "@/components/sections/contact";
 import { Booking } from "@/components/sections/booking";
+import { Faq } from "@/components/sections/faq";
 import styles from "./intro.module.css";
 
 export default function Home(): JSX.Element {
   return (
     <>
+      <HomeJsonLd />
       <PageBackground />
       <div className={styles.intro} aria-hidden="true">
         <ZazMark />
@@ -30,6 +33,7 @@ export default function Home(): JSX.Element {
           <WhatWeBuild />
           <WhatIOffer />
           <Founder />
+          <Faq />
           <RecaptchaProvider>
             <Booking />
             <Contact />

@@ -27,11 +27,18 @@ import {
   QuestionStepView,
   WizardActions,
 } from "@/components/sections/contact-wizard-steps";
+import type { StepMotion } from "@/components/sections/step-direction";
 
 export type { ContactAnswers, ContactWizardStep };
 
+interface StepError {
+  step: QuestionStep;
+  message: string;
+}
+
 interface ContactWizardProps {
   step: ContactWizardStep;
+  direction: StepMotion;
   onStepChange: (step: ContactWizardStep) => void;
   values: ContactAnswers;
   onChange: (field: ContactFieldKey, value: string) => void;
@@ -49,11 +56,9 @@ export function ContactWizard(props: ContactWizardProps): JSX.Element {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const fieldRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
   const isFirstStep = useRef(true);
-  const [stepError, setStepError] = useState<string | null>(null);
-  const direction = useStepDirection(props.step);
+  const [stepError, setStepError] = useState<StepError | null>(null);
 
   useEffect(() => {
-    setStepError(null);
     if (isFirstStep.current) {
       isFirstStep.current = false;
       return;
@@ -63,21 +68,33 @@ export function ContactWizard(props: ContactWizardProps): JSX.Element {
     target?.focus({ preventScroll: true });
   }, [props.step]);
 
+  function goToStep(next: ContactWizardStep): void {
+    setStepError(null);
+    props.onStepChange(next);
+  }
+
   function advance(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
     if (props.submitting) return;
     if (props.step === "review") return;
     const failure = validateContactFields(props.values, copy.fields)[props.step];
     if (failure) {
-      setStepError(failure);
+      setStepError({ step: props.step, message: failure });
       return;
     }
     const next = CONTACT_WIZARD_STEPS[stepIndex(props.step) + 1];
-    if (next) props.onStepChange(next);
+    if (next) goToStep(next);
   }
 
+  const questionStep = props.step === "review" ? null : props.step;
+  const localError =
+    questionStep !== null && stepError?.step === questionStep
+      ? stepError.message
+      : null;
   const visibleError =
-    props.step === "review" ? undefined : (stepError ?? props.fieldErrors[props.step]);
+    questionStep === null
+      ? undefined
+      : (localError ?? props.fieldErrors[questionStep]);
 
   return (
     <form className="flex flex-col" noValidate onSubmit={advance}>
@@ -91,34 +108,35 @@ export function ContactWizard(props: ContactWizardProps): JSX.Element {
           phone: copy.phone,
           message: copy.message,
         }}
-        onStepChange={props.onStepChange}
+        onStepChange={goToStep}
       />
       <div
         key={props.step}
         className={cn(
           "mt-6",
-          direction === "forward" ? "contact-step-forward" : "contact-step-back",
+          props.direction === "forward"
+            ? "contact-step-forward"
+            : "contact-step-back",
         )}
       >
-        {props.step === "review" ? (
+        {questionStep === null ? (
           <ReviewStepView
             headingRef={headingRef}
             values={props.values}
             copy={copy}
-            onEdit={props.onStepChange}
+            onEdit={goToStep}
           />
         ) : (
           <QuestionStepView
-            step={props.step}
+            step={questionStep}
             headingRef={headingRef}
             fieldRef={fieldRef}
-            value={props.values[props.step]}
+            value={props.values[questionStep]}
             error={visibleError}
             copy={copy}
             onChange={(value) => {
               setStepError(null);
-              if (props.step === "review") return;
-              props.onChange(props.step, value);
+              props.onChange(questionStep, value);
             }}
           />
         )}
@@ -136,25 +154,13 @@ export function ContactWizard(props: ContactWizardProps): JSX.Element {
           onSendSuccess={props.onSendSuccess}
           onBack={() => {
             const previous = CONTACT_WIZARD_STEPS[stepIndex(props.step) - 1];
-            if (previous) props.onStepChange(previous);
+            if (previous) goToStep(previous);
           }}
         />
         <RecaptchaNotice className="mt-4 text-center text-invert-fg/40" />
       </div>
     </form>
   );
-}
-
-function useStepDirection(step: ContactWizardStep): "forward" | "back" {
-  const previousRef = useRef(step);
-  const [direction, setDirection] = useState<"forward" | "back">("forward");
-  if (previousRef.current !== step) {
-    const next =
-      stepIndex(step) >= stepIndex(previousRef.current) ? "forward" : "back";
-    previousRef.current = step;
-    if (next !== direction) setDirection(next);
-  }
-  return direction;
 }
 
 function stepIndex(step: ContactWizardStep): number {

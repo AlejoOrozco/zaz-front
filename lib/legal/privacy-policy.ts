@@ -1,10 +1,10 @@
-export interface PrivacySection {
+interface PrivacySection {
   heading: string;
   paragraphs: string[];
   items?: string[];
 }
 
-export interface PrivacyPolicyCopy {
+interface PrivacyPolicyCopy {
   title: string;
   updated: string;
   intro: string[];

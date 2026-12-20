@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { JSX } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SiteProvider } from "@/components/shell/site-provider";
+import { HOME_DESCRIPTION, HOME_TITLE } from "@/lib/seo/home";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -18,9 +19,27 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "zaz   Your ideas into software",
-  description:
-    "Save time, automate your work, and ease your workflow all within your budget.",
+  title: {
+    default: HOME_TITLE,
+    template: "%s · zaz",
+  },
+  description: HOME_DESCRIPTION,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "es_CO",
+    url: "/",
+    siteName: "zaz",
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+  },
 };
 
 export default function RootLayout({
@@ -30,7 +49,7 @@ export default function RootLayout({
 }>): JSX.Element {
   return (
     <html
-      lang="en"
+      lang="es-CO"
       data-theme="dark"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >

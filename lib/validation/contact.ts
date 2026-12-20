@@ -8,7 +8,7 @@ import {
 import { privacyConsentSchema } from "@/lib/validation/privacy-consent";
 import { recaptchaTokenSchema } from "@/lib/validation/recaptcha";
 
-export const createContactSchema = z.object({
+const createContactSchema = z.object({
   name: nameFieldSchema,
   email: emailFieldSchema,
   phone: phoneFieldSchema,

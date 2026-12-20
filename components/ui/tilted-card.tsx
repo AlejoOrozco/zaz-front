@@ -22,7 +22,6 @@ import "./tilted-card.css";
 
 interface TiltedCardProps {
   imageSrc: string;
-  /** Rendered width hint for the image optimizer, e.g. "320px". */
   sizes: string;
   altText?: string;
   captionText?: string;

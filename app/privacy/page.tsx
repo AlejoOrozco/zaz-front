@@ -7,9 +7,19 @@ import { PageScrollBlur } from "@/components/shell/page-scroll-blur";
 import { PrivacyPolicy } from "@/components/legal/privacy-policy";
 
 export const metadata: Metadata = {
-  title: "Personal data policy  zaz",
+  title: "Política de tratamiento de datos personales",
   description:
     "Política de tratamiento de datos personales de zaz, en cumplimiento de la Ley 1581 de 2012.",
+  alternates: {
+    canonical: "/privacy",
+  },
+  openGraph: {
+    title: "Política de tratamiento de datos personales · zaz",
+    description:
+      "Política de tratamiento de datos personales de zaz, en cumplimiento de la Ley 1581 de 2012.",
+    url: "/privacy",
+    locale: "es_CO",
+  },
 };
 
 export default function PrivacyPage(): JSX.Element {

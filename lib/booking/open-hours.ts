@@ -4,14 +4,13 @@ const CLOCK = /^(\d{2}):(\d{2})$/;
 const ISO_STAMP = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})/;
 const MINUTES_PER_DAY = 24 * 60;
 
-export interface OpenHourRange {
+interface OpenHourRange {
   readonly startMin: number;
   readonly endMin: number;
 }
 
 export interface HourRecommendation {
   readonly hm: string;
-  /** True when nothing later is open, so `hm` is earlier the same day. */
   readonly wrapped: boolean;
 }
 
@@ -118,11 +117,6 @@ function recommendationFor(
   return { hm: earliest.hm, wrapped: true };
 }
 
-/**
- * Next bookable start for a wheel time.
- * A minute inside an open meeting window recommends that window's start.
- * Otherwise the next later start, or the earliest start when the day is done.
- */
 export function recommendOpenHour(
   slots: readonly AvailabilitySlot[],
   day: string,
