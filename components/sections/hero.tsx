@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type JSX } from "react";
+import { useEffect, useRef, useState, type JSX } from "react";
 import dynamic from "next/dynamic";
 import { BookCallButton } from "@/components/ui/book-call-button";
 import { useSite } from "@/components/shell/site-provider";
@@ -32,6 +32,35 @@ const copy = {
   },
 } as const;
 
+function useEntropySize(): number {
+  const [size, setSize] = useState(420);
+
+  useEffect(() => {
+    function update(): void {
+      const width = window.innerWidth;
+      if (width < 480) {
+        setSize(Math.min(width - 48, 320));
+        return;
+      }
+      if (width < 768) {
+        setSize(360);
+        return;
+      }
+      if (width < 1024) {
+        setSize(400);
+        return;
+      }
+      setSize(440);
+    }
+
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+
+  return size;
+}
+
 function scrubHero(
   gsap: Awaited<ReturnType<typeof loadGsap>>,
   section: HTMLElement,
@@ -59,6 +88,7 @@ function scrubHero(
 export function Hero(): JSX.Element {
   const { locale, theme } = useSite();
   const t = copy[locale];
+  const size = useEntropySize();
   const sectionRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const graphicRef = useRef<HTMLDivElement>(null);
@@ -120,11 +150,9 @@ export function Hero(): JSX.Element {
           ref={graphicRef}
           className="flex justify-center will-change-transform md:justify-end"
         >
-          <div
-            ref={floatRef}
-            className="w-[min(100%,20rem)] will-change-transform md:w-[22.5rem] lg:w-[27.5rem]"
-          >
+          <div ref={floatRef} className="will-change-transform">
             <Entropy
+              size={size}
               theme={theme}
               className="rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.06)]"
             />
