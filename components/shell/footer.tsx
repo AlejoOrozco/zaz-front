@@ -9,11 +9,14 @@ import { ZazMark } from "@/components/brand/zaz-mark";
 const copy = {
   en: {
     tagline:
-      "Websites and custom software for businesses in the Oriente Antioqueño.",
+      "Websites, shops, custom software, and AI agents for entrepreneurs and small businesses in the Oriente Antioqueño.",
     navigate: "Navigate",
     contact: "Contact",
+    who: "Who this is for",
     build: "What I build",
     why: "How I work",
+    trust: "Why trust me",
+    budget: "Budget",
     offer: "What it includes",
     founder: "Founder",
     book: "Book a call",
@@ -23,11 +26,14 @@ const copy = {
   },
   es: {
     tagline:
-      "Páginas web y software a la medida para negocios del Oriente Antioqueño.",
+      "Páginas, tiendas, software a la medida y agentes de IA para emprendedores y negocios pequeños del Oriente Antioqueño.",
     navigate: "Navegar",
     contact: "Contacto",
+    who: "Para quién es",
     build: "Qué construyo",
     why: "Cómo trabajo",
+    trust: "Por qué confiar",
+    budget: "Presupuesto",
     offer: "Qué incluye",
     founder: "Fundador",
     book: "Agenda una llamada",
@@ -72,6 +78,11 @@ export function Footer(): JSX.Element {
           </p>
           <ul className="mt-4 space-y-2 text-sm text-ink-2">
             <li>
+              <a href={homeHref("#who")} className="transition-colors hover:text-ink">
+                {t.who}
+              </a>
+            </li>
+            <li>
               <a href={homeHref("#why")} className="transition-colors hover:text-ink">
                 {t.why}
               </a>
@@ -79,6 +90,16 @@ export function Footer(): JSX.Element {
             <li>
               <a href={homeHref("#build")} className="transition-colors hover:text-ink">
                 {t.build}
+              </a>
+            </li>
+            <li>
+              <a href={homeHref("#trust")} className="transition-colors hover:text-ink">
+                {t.trust}
+              </a>
+            </li>
+            <li>
+              <a href={homeHref("#budget")} className="transition-colors hover:text-ink">
+                {t.budget}
               </a>
             </li>
             <li>

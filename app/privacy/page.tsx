@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     canonical: "/privacy",
   },
   openGraph: {
-    title: "Política de tratamiento de datos personales · zaz",
+    title: "Política de tratamiento de datos personales - zaz",
     description:
       "Política de tratamiento de datos personales de zaz, en cumplimiento de la Ley 1581 de 2012.",
     url: "/privacy",

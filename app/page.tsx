@@ -6,8 +6,11 @@ import { Footer } from "@/components/shell/footer";
 import { PageBackground } from "@/components/shell/page-background";
 import { PageScrollBlur } from "@/components/shell/page-scroll-blur";
 import { Hero } from "@/components/sections/hero";
+import { WhoFor } from "@/components/sections/who-for";
 import { WhyZaz } from "@/components/sections/why-zaz";
 import { WhatWeBuild } from "@/components/sections/what-we-build";
+import { WhyTrust } from "@/components/sections/why-trust";
+import { BudgetFit } from "@/components/sections/budget-fit";
 import { WhatIOffer } from "@/components/sections/what-i-offer";
 import { Founder } from "@/components/sections/founder";
 import { RecaptchaProvider } from "@/components/recaptcha/recaptcha-provider";
@@ -29,8 +32,11 @@ export default function Home(): JSX.Element {
         <Header />
         <main className="relative z-0">
           <Hero />
+          <WhoFor />
           <WhyZaz />
           <WhatWeBuild />
+          <WhyTrust />
+          <BudgetFit />
           <WhatIOffer />
           <Founder />
           <Faq />

@@ -8,8 +8,12 @@ const copy = {
     headline: "Questions, answered plainly.",
     items: [
       {
+        q: "Who is this for?",
+        a: "Entrepreneurs and small businesses that need a page, a shop, custom software, or an AI agent, and cannot pay for a project of more than ten million pesos. It is not a corporate engagement.",
+      },
+      {
         q: "Where do you work?",
-        a: "I work with businesses in the Oriente Antioqueño, including Rionegro, Marinilla, El Carmen de Viboral, and Guarne. Calls are on Colombia time.",
+        a: "I work with entrepreneurs and small businesses in the Oriente Antioqueño, including Rionegro, Marinilla, El Carmen de Viboral, and Guarne. Calls are on Colombia time.",
       },
       {
         q: "How much does a website cost?",
@@ -21,7 +25,7 @@ const copy = {
       },
       {
         q: "Why can the price sit below a large agency?",
-        a: "You work with the person who builds it. There is no account team. The base uses professional cloud services such as Supabase, so the infrastructure is solid without an agency-sized bill.",
+        a: "You work with the person who builds it. There is no account team. The base uses professional cloud services such as Supabase, free up to a ceiling. When the business grows past that ceiling, the platform is paid. The work is not thrown away.",
       },
       {
         q: "Do you build custom software and AI agents?",
@@ -37,8 +41,12 @@ const copy = {
     headline: "Preguntas claras.",
     items: [
       {
+        q: "¿Para quién es esto?",
+        a: "Para emprendedores y negocios pequeños que necesitan una página, una tienda, software a la medida o un agente de IA, y todavía no pueden pagar un proyecto de más de diez millones de pesos. No es un trabajo corporativo.",
+      },
+      {
         q: "¿Dónde trabajas?",
-        a: "Trabajo con negocios del Oriente Antioqueño, entre ellos Rionegro, Marinilla, El Carmen de Viboral y Guarne. Las llamadas son en horario de Colombia.",
+        a: "Trabajo con emprendedores y negocios pequeños del Oriente Antioqueño, entre ellos Rionegro, Marinilla, El Carmen de Viboral y Guarne. Las llamadas son en horario de Colombia.",
       },
       {
         q: "¿Cuánto cuesta una página web?",
@@ -50,7 +58,7 @@ const copy = {
       },
       {
         q: "¿Por qué el precio puede quedar por debajo de una agencia grande?",
-        a: "Trabajas con quien construye. No hay un equipo de cuentas. La base usa servicios profesionales en la nube, como Supabase, así que la infraestructura es seria sin la factura de una agencia grande.",
+        a: "Trabajas con quien construye. No hay un equipo de cuentas. La base usa servicios profesionales en la nube, como Supabase, gratis hasta un techo. Cuando el negocio pasa ese techo, se paga la plataforma. El trabajo no se tira.",
       },
       {
         q: "¿Haces software a la medida y agentes de IA?",

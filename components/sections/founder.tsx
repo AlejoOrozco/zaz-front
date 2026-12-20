@@ -13,14 +13,14 @@ import { FOUNDER_PORTRAIT } from "@/lib/images";
 const copy = {
   en: {
     statement: "You work with me, in the Oriente Antioqueño.",
-    body: "I'm Alejandro Gómez Orozco, founder of zaz. I build websites and custom software for businesses in Rionegro, Marinilla, El Carmen de Viboral, Guarne, and the rest of eastern Antioquia. I scope it, I build it, and I stand behind it with a money-back guarantee.",
+    body: "I'm Alejandro Gómez Orozco, founder of zaz. I build websites, shops, custom software, and AI agents for entrepreneurs and small businesses in Rionegro, Marinilla, El Carmen de Viboral, Guarne, and the rest of eastern Antioquia. I scope it, I build it, and I stand behind it with a money-back guarantee.",
     signature: "- Alejandro, founder of zaz",
     cta: "Talk to me directly",
     portraitAlt: "Alejandro Gómez Orozco, founder of zaz",
   },
   es: {
     statement: "Trabajas conmigo, en el Oriente Antioqueño.",
-    body: "Soy Alejandro Gómez Orozco, fundador de zaz. Construyo páginas web y software a la medida para negocios en Rionegro, Marinilla, El Carmen de Viboral, Guarne y el resto del Oriente antioqueño. Defino el alcance, lo construyo y lo respaldo con garantía de devolución.",
+    body: "Soy Alejandro Gómez Orozco, fundador de zaz. Construyo páginas web, tiendas, software a la medida y agentes de IA para emprendedores y negocios pequeños en Rionegro, Marinilla, El Carmen de Viboral, Guarne y el resto del Oriente antioqueño. Defino el alcance, lo construyo y lo respaldo con garantía de devolución.",
     signature: "Alejandro, fundador de zaz",
     cta: "Háblame directamente",
     portraitAlt: "Alejandro Gómez Orozco, fundador de zaz, en el Oriente Antioqueño",

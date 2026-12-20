@@ -1,6 +1,6 @@
 # zaz
 
-> zaz is a software studio run by Alejandro Gómez Orozco in the Oriente Antioqueño, Antioquia, Colombia. He builds websites, online shops, landing pages, mobile apps, custom software, and AI agents for local businesses. The scope is fitted to the client's budget. Hosting, security, and maintenance are included. If the result is not what was agreed, the client gets a refund.
+> zaz is a software studio run by Alejandro Gómez Orozco in the Oriente Antioqueño, Antioquia, Colombia. He builds websites, online shops, landing pages, mobile apps, custom software, and AI agents for entrepreneurs and small businesses that are not ready for a large-agency project. The scope is fitted to the client's budget. Hosting, security, and maintenance are included. The base uses professional cloud services such as Supabase, which stay free up to a ceiling and are paid when the business grows. If the result is not what was agreed, the client gets a refund.
 
 - Site: https://www.zaz.agency/
 - Language: Spanish (Colombia)

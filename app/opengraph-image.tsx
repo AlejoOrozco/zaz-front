@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const alt =
-  "zaz · Páginas web y software a la medida en el Oriente Antioqueño";
+  "zaz - Páginas web y software a la medida en el Oriente Antioqueño";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -33,7 +33,7 @@ export default function OpenGraphImage(): ImageResponse {
             Páginas web y software a la medida.
           </div>
           <div style={{ fontSize: 28, color: "#a1a1aa" }}>
-            Oriente Antioqueño · alcance según tu presupuesto
+            Oriente Antioqueño - alcance según tu presupuesto
           </div>
         </div>
       </div>

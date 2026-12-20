@@ -14,14 +14,14 @@ const copy = {
   en: {
     kicker: "Oriente Antioqueño",
     headline: "Websites and custom software.",
-    sub: "For businesses in Rionegro, Marinilla, El Carmen de Viboral, Guarne, and the rest of eastern Antioquia. The scope fits your budget. Hosting, security, and maintenance are included.",
+    sub: "For entrepreneurs and small businesses in Rionegro, Marinilla, El Carmen de Viboral, Guarne, and the rest of eastern Antioquia. A page, a shop, custom software, or an AI agent. The scope fits your budget.",
     book: "Book a call",
     why: "How I work",
   },
   es: {
     kicker: "Oriente Antioqueño",
     headline: "Páginas web y software a la medida.",
-    sub: "Para negocios en Rionegro, Marinilla, El Carmen de Viboral, Guarne y el resto del Oriente. El alcance se ajusta a tu presupuesto. Hosting, seguridad y mantenimiento van incluidos.",
+    sub: "Para emprendedores y negocios pequeños en Rionegro, Marinilla, El Carmen de Viboral, Guarne y el resto del Oriente. Una página, una tienda, software a la medida o un agente de IA. El alcance se ajusta a tu presupuesto.",
     book: "Agenda una llamada",
     why: "Cómo trabajo",
   },
