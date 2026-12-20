@@ -11,7 +11,7 @@ export function PageScrollBlur(): JSX.Element {
         position="top"
         height="3.25rem"
         strength={1.4}
-        divCount={4}
+        divCount={2}
         curve="bezier"
         opacity={1}
         zIndex={30}
@@ -21,7 +21,7 @@ export function PageScrollBlur(): JSX.Element {
         position="bottom"
         height="3.5rem"
         strength={1.45}
-        divCount={4}
+        divCount={2}
         curve="bezier"
         exponential
         opacity={1}

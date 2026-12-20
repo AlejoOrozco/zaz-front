@@ -1,19 +1,10 @@
 const PLAYBACK_MARGIN_PX = 64;
 
-function isOnScreen(target: Element): boolean {
-  const rect = target.getBoundingClientRect();
-  if (rect.width === 0 || rect.height === 0) return false;
-  return (
-    rect.bottom > -PLAYBACK_MARGIN_PX &&
-    rect.top < window.innerHeight + PLAYBACK_MARGIN_PX
-  );
-}
-
 export function bindOffscreenPlayback(
   target: Element,
   onPlayingChange: (playing: boolean) => void,
 ): () => void {
-  let onScreen = isOnScreen(target);
+  let onScreen = true;
   let pageVisible = !document.hidden;
 
   const emit = (): void => {
