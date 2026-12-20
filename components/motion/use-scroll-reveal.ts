@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, type RefObject } from "react";
-import { ensureGsap, prefersReducedMotion } from "@/components/motion/gsap-setup";
+import { type RefObject } from "react";
+import { prefersReducedMotion } from "@/components/motion/prefers-reduced-motion";
+import { useGsapEffect } from "@/components/motion/use-gsap-effect";
 import type { Locale } from "@/components/shell/site-provider";
 
 export function useScrollReveal(
@@ -9,11 +10,10 @@ export function useScrollReveal(
   selector: string,
   locale: Locale,
 ): void {
-  useEffect(() => {
+  useGsapEffect((gsap) => {
     const section = sectionRef.current;
     if (!section) return;
 
-    const gsap = ensureGsap();
     const reduced = prefersReducedMotion();
 
     const ctx = gsap.context(() => {

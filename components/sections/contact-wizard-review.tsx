@@ -30,7 +30,7 @@ export function ReviewStepView({
       >
         {copy.reviewQ}
       </h3>
-      <p className="mt-2 text-sm text-invert-fg/55">{copy.reviewSub}</p>
+      <p className="mt-2 text-sm text-invert-fg/70">{copy.reviewSub}</p>
       <ReviewList values={values} copy={copy} onEdit={onEdit} />
       <PrivacyNotice tone="invert" className="mt-5" />
     </div>
@@ -54,13 +54,13 @@ function ReviewList({
           key={row.step}
           className="flex items-baseline gap-4 border-b border-invert-fg/12 py-3"
         >
-          <dt className="w-28 shrink-0 text-[0.65rem] uppercase tracking-[0.12em] text-invert-fg/40">
+          <dt className="w-28 shrink-0 text-[0.65rem] uppercase tracking-[0.12em] text-invert-fg/70">
             {row.label}
           </dt>
           <dd
             className={cn(
               "min-w-0 flex-1 text-sm",
-              row.muted ? "text-invert-fg/40" : "text-invert-fg",
+              row.muted ? "text-invert-fg/70" : "text-invert-fg",
               row.step === "message"
                 ? "line-clamp-2 whitespace-pre-wrap"
                 : "truncate",

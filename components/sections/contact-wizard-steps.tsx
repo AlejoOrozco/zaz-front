@@ -39,7 +39,7 @@ export function QuestionStepView({
   return (
     <div>
       {step === "message" ? (
-        <p className="text-[0.65rem] uppercase tracking-[0.14em] text-invert-fg/40">
+        <p className="text-[0.65rem] uppercase tracking-[0.14em] text-invert-fg/70">
           {copy.optional}
         </p>
       ) : null}
@@ -51,6 +51,9 @@ export function QuestionStepView({
       >
         {prompt.question}
       </h3>
+      <label htmlFor={`contact-${step}`} className="sr-only">
+        {prompt.question}
+      </label>
       <AnswerField
         step={step}
         fieldRef={fieldRef}
@@ -95,6 +98,7 @@ function AnswerField({
         ref={(node) => {
           fieldRef.current = node;
         }}
+        id={`contact-${step}`}
         value={value}
         rows={3}
         maxLength={FIELD_LIMITS.message}
@@ -110,6 +114,7 @@ function AnswerField({
       ref={(node) => {
         fieldRef.current = node;
       }}
+      id={`contact-${step}`}
       type={prompt.type}
       value={value}
       maxLength={FIELD_LIMITS[step]}
@@ -146,7 +151,7 @@ function StepHint({
         <p
           id="contact-step-example"
           className={cn(
-            "text-invert-fg/40 transition-opacity duration-200 ease-out",
+            "text-invert-fg/70 transition-opacity duration-200 ease-out",
             value.trim() ? "opacity-0" : "opacity-100",
           )}
           aria-hidden={value.trim().length > 0}
@@ -192,7 +197,7 @@ export function WizardActions({
           type="button"
           onClick={onBack}
           disabled={submitting}
-          className="text-sm text-invert-fg/55 transition-[color,transform] duration-150 ease-out hover:text-invert-fg active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40"
+          className="text-sm text-invert-fg/70 transition-[color,transform] duration-150 ease-out hover:text-invert-fg active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40"
         >
           {copy.back}
         </button>

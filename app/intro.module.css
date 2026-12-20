@@ -11,13 +11,15 @@
   .intro {
     position: fixed;
     inset: 0;
+    z-index: 80;
     display: grid;
     place-items: center;
     overflow: hidden;
     overscroll-behavior: none;
     touch-action: none;
-    visibility: hidden;
-    animation: show var(--intro-duration);
+    pointer-events: none;
+    background: var(--paper);
+    animation: intro-out 180ms linear var(--intro-duration) forwards;
   }
 
   .intro svg {
@@ -37,11 +39,6 @@
   .intro path:nth-of-type(2) {
     --x: calc(-1 * var(--travel));
   }
-
-  .content {
-    animation: reveal 200ms cubic-bezier(0.25, 0.1, 0.25, 1)
-      var(--intro-duration) backwards;
-  }
 }
 
 @media (max-width: 600px), (max-height: 500px) {
@@ -50,9 +47,9 @@
   }
 }
 
-@keyframes show {
-  from, to {
-    visibility: visible;
+@keyframes intro-out {
+  to {
+    opacity: 0;
   }
 }
 
@@ -75,18 +72,5 @@
   }
   to {
     transform: translate(calc(-1 * var(--x)), calc(var(--x) * 0.5));
-  }
-}
-
-@keyframes reveal {
-  from {
-    interactivity: inert;
-    visibility: hidden;
-    opacity: 0;
-  }
-  to {
-    interactivity: auto;
-    visibility: visible;
-    opacity: 1;
   }
 }

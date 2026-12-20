@@ -3,7 +3,8 @@
 import type { gsap } from "gsap";
 import Image from "next/image";
 import { useLayoutEffect, useRef, useState, type JSX, type RefObject } from "react";
-import { ensureGsap, prefersReducedMotion } from "@/components/motion/gsap-setup";
+import { loadGsap } from "@/components/motion/gsap-setup";
+import { prefersReducedMotion } from "@/components/motion/prefers-reduced-motion";
 import {
   BUILD_PREVIEW_IMAGES,
   BUILD_PREVIEW_SIZES,
@@ -54,18 +55,23 @@ function usePreviewCrossfade(
     tweenRef.current?.kill();
     if (!isReady) return;
 
+    let cancelled = false;
     const images = mask.querySelectorAll<HTMLImageElement>("img");
-    tweenRef.current = ensureGsap().to(images, {
-      opacity: (_index: number, image: HTMLImageElement): number =>
-        Number(image.dataset.buildPreview === activeId),
-      duration: prefersReducedMotion() ? 0 : CROSSFADE_SECONDS,
-      ease: "sine.inOut",
-      onComplete: () => {
-        onSettledRef.current();
-      },
+    void loadGsap().then((gsap) => {
+      if (cancelled) return;
+      tweenRef.current = gsap.to(images, {
+        opacity: (_index: number, image: HTMLImageElement): number =>
+          Number(image.dataset.buildPreview === activeId),
+        duration: prefersReducedMotion() ? 0 : CROSSFADE_SECONDS,
+        ease: "sine.inOut",
+        onComplete: () => {
+          onSettledRef.current();
+        },
+      });
     });
 
     return () => {
+      cancelled = true;
       tweenRef.current?.kill();
     };
   }, [activeId, isReady]);

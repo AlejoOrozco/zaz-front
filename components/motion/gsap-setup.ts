@@ -1,19 +1,22 @@
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import type { gsap as Gsap } from "gsap";
 
-let registered = false;
+export type GsapInstance = typeof Gsap;
 
-export function ensureGsap(): typeof gsap {
-  if (!registered && typeof window !== "undefined") {
-    gsap.registerPlugin(ScrollTrigger);
-    // Let ScrollTrigger filter toolbar resizes; a forced refresh interrupts touch scrolling.
-    ScrollTrigger.config({ ignoreMobileResize: true });
-    registered = true;
+let gsapPromise: Promise<GsapInstance> | null = null;
+
+export function loadGsap(): Promise<GsapInstance> {
+  if (!gsapPromise) {
+    gsapPromise = Promise.all([
+      import("gsap"),
+      import("gsap/ScrollTrigger"),
+    ]).then(([gsapModule, scrollTriggerModule]) => {
+      const gsap = gsapModule.default;
+      gsap.registerPlugin(scrollTriggerModule.ScrollTrigger);
+      // Let ScrollTrigger filter toolbar resizes; a forced refresh interrupts touch scrolling.
+      scrollTriggerModule.ScrollTrigger.config({ ignoreMobileResize: true });
+      return gsap;
+    });
   }
-  return gsap;
-}
 
-export function prefersReducedMotion(): boolean {
-  if (typeof window === "undefined") return false;
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return gsapPromise;
 }

@@ -2,7 +2,6 @@
 
 import {
   useEffect,
-  useMemo,
   useRef,
   useState,
   type JSX,
@@ -21,9 +20,9 @@ import { useRecaptchaToken } from "@/components/recaptcha/use-recaptcha-token";
 import type { AvailabilitySlot } from "@/lib/booking/availability";
 import {
   addBogotaCalendarDays,
-  formatBogotaDate,
   parseBogotaDateString,
 } from "@/lib/booking/time";
+import { useBogotaToday } from "@/lib/booking/use-bogota-today";
 import {
   findSlotAt,
   firstOpenClock,
@@ -201,16 +200,20 @@ export function Booking(): JSX.Element {
     true,
   );
 
-  const today = useMemo(() => formatBogotaDate(new Date()), []);
-  const maxDate = useMemo(
-    () => addBogotaCalendarDays(today, BOOKING_HORIZON_DAYS),
-    [today],
-  );
-  const todayParts = parseBogotaDateString(today);
+  const today = useBogotaToday();
+  const maxDate = today
+    ? addBogotaCalendarDays(today, BOOKING_HORIZON_DAYS)
+    : "";
+  const todayParts = today ? parseBogotaDateString(today) : null;
 
-  const [viewYear, setViewYear] = useState(todayParts.year);
-  const [viewMonth, setViewMonth] = useState(todayParts.month);
-  const [date, setDate] = useState(today);
+  const [visibleMonth, setVisibleMonth] = useState<{
+    year: number;
+    month: number;
+  } | null>(null);
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const viewYear = visibleMonth?.year ?? todayParts?.year ?? 0;
+  const viewMonth = visibleMonth?.month ?? todayParts?.month ?? 1;
+  const date = selectedDate ?? today ?? "";
   const [slots, setSlots] = useState<AvailabilitySlot[]>([]);
   const [loadedDate, setLoadedDate] = useState<string | null>(null);
   const [availabilityStatus, setAvailabilityStatus] =
@@ -263,25 +266,24 @@ export function Booking(): JSX.Element {
     });
   }
 
-  const cells = useMemo(
-    () => buildMonthGrid(viewYear, viewMonth, today, maxDate),
-    [viewYear, viewMonth, today, maxDate],
-  );
+  const cells = today
+    ? buildMonthGrid(viewYear, viewMonth, today, maxDate)
+    : [];
 
-  const canGoPrev = toDateString(viewYear, viewMonth, 1) > toDateString(
-    todayParts.year,
-    todayParts.month,
-    1,
-  );
-  const maxParts = parseBogotaDateString(maxDate);
-  const canGoNext =
-    viewYear < maxParts.year ||
-    (viewYear === maxParts.year && viewMonth < maxParts.month);
+  const canGoPrev = todayParts
+    ? toDateString(viewYear, viewMonth, 1) >
+      toDateString(todayParts.year, todayParts.month, 1)
+    : false;
+  const maxParts = maxDate ? parseBogotaDateString(maxDate) : null;
+  const canGoNext = maxParts
+    ? viewYear < maxParts.year ||
+      (viewYear === maxParts.year && viewMonth < maxParts.month)
+    : false;
 
   useEffect(() => () => clearTimeout(successTimer.current), []);
 
   useEffect(() => {
-    if (!shouldLoadAvailability) return;
+    if (!shouldLoadAvailability || !date) return;
 
     let cancelled = false;
     const requestedDate = date;
@@ -333,7 +335,7 @@ export function Booking(): JSX.Element {
       return;
     }
     revealAfterDate.current = true;
-    setDate(next);
+    setSelectedDate(next);
   }
 
   function selectTime(next: string): void {
@@ -352,8 +354,7 @@ export function Booking(): JSX.Element {
       month = 1;
       year += 1;
     }
-    setViewYear(year);
-    setViewMonth(month);
+    setVisibleMonth({ year, month });
   }
 
   async function requestMeeting(): Promise<void> {
@@ -494,6 +495,7 @@ export function Booking(): JSX.Element {
           className="mt-10"
           showSecondary={Boolean(successMessage)}
           primary={
+          today ? (
           <div
             className="booking-schedule"
             data-open={detailsOpen ? "true" : "false"}
@@ -611,6 +613,12 @@ export function Booking(): JSX.Element {
               </div>
             </div>
           </div>
+          ) : (
+            <div
+              className="min-h-[22rem] rounded-3xl bg-paper-2"
+              aria-hidden="true"
+            />
+          )
           }
           secondary={
             <div className="max-w-xl border-t border-line pt-8">

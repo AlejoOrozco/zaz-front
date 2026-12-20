@@ -98,7 +98,7 @@ export function ContactWizard(props: ContactWizardProps): JSX.Element {
 
   return (
     <form className="flex flex-col" noValidate onSubmit={advance}>
-      <p className="text-sm text-invert-fg/55">{copy.promise}</p>
+      <p className="text-sm text-invert-fg/70">{copy.promise}</p>
       <Progress
         label={copy.progress}
         step={props.step}
@@ -157,7 +157,7 @@ export function ContactWizard(props: ContactWizardProps): JSX.Element {
             if (previous) goToStep(previous);
           }}
         />
-        <RecaptchaNotice className="mt-4 text-center text-invert-fg/40" />
+        <RecaptchaNotice className="mt-4 text-center text-invert-fg/70" />
       </div>
     </form>
   );

@@ -5,10 +5,8 @@ import { usePathname } from "next/navigation";
 import { useSite } from "@/components/shell/site-provider";
 import { BookCallButton } from "@/components/ui/book-call-button";
 import { ZazLogo } from "@/components/brand/zaz-logo";
-import {
-  ensureGsap,
-  prefersReducedMotion,
-} from "@/components/motion/gsap-setup";
+import { loadGsap } from "@/components/motion/gsap-setup";
+import { prefersReducedMotion } from "@/components/motion/prefers-reduced-motion";
 
 const copy = {
   en: {
@@ -37,16 +35,27 @@ export function Header(): JSX.Element {
     const header = headerRef.current;
     if (!header || isHome || prefersReducedMotion()) return;
 
-    const entrance = ensureGsap().from(header.querySelectorAll(":scope > *"), {
-      opacity: 0,
-      y: -12,
-      duration: 0.7,
-      ease: "power3.out",
-      delay: 0.05,
-      clearProps: "transform",
+    let cancelled = false;
+    let revert: (() => void) | undefined;
+
+    void loadGsap().then((gsap) => {
+      if (cancelled) return;
+      const entrance = gsap.from(header.querySelectorAll(":scope > *"), {
+        opacity: 0,
+        y: -12,
+        duration: 0.7,
+        ease: "power3.out",
+        delay: 0.05,
+        clearProps: "transform",
+      });
+      revert = () => {
+        entrance.revert();
+      };
     });
+
     return () => {
-      entrance.revert();
+      cancelled = true;
+      revert?.();
     };
   }, [isHome]);
 

@@ -167,7 +167,7 @@ export function Footer(): JSX.Element {
 
       <div className="relative border-t border-line">
         <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-3 px-6 pt-6 pb-32 text-sm text-ink-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6 md:px-8">
-          <p className="max-w-3xl text-pretty leading-relaxed">
+          <p className="max-w-3xl text-pretty leading-relaxed" suppressHydrationWarning>
             © {year} zaz. {t.copyright} {t.founded}
           </p>
           <a

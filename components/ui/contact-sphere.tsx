@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type JSX } from "react";
 import { cn } from "@/lib/utils";
-import { prefersReducedMotion } from "@/components/motion/gsap-setup";
+import { prefersReducedMotion } from "@/components/motion/prefers-reduced-motion";
 import { useInView } from "@/lib/dom/use-in-view";
 import { useSite } from "@/components/shell/site-provider";
 import type { ContactDithering } from "@/components/ui/contact-dithering";
